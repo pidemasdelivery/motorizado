@@ -325,6 +325,7 @@
         let x=`<div style="margin:0 0 8px;padding:10px 12px;border-radius:14px;background:#FBF6F2;display:flex;flex-direction:column;gap:6px">`;
         x+=res.hourly?li('Turnos trabajados',String(p.worked||0))+li('Horas',String(Math.round((p.hours||0)*10)/10)):li('Días trabajados',String(p.worked||0))+li('Descansos pagados',String((p.rest||0)+(p.adj||0)))+li('Faltas',String(p.faltas||0),p.faltas?'#B42318':'');
         if(fal.length)x+=`<div style="font-size:13.5px;color:#B42318">${fal.map(d=>E(fd(d.date))+(d.falta.descripcion?' · '+E(d.falta.descripcion):'')).join('<br>')}</div>`;
+        {const pa=(p.days||[]).filter(d=>d.parcial&&!d.adjDay);if(pa.length)x+=li('Días con solo algunas horas',String(pa.length))+`<div style="font-size:13.5px;color:#6B5E55">${pa.map(d=>E(fd(d.date))+' · '+E(String(Math.round(d.parcial.horas*100)/100).replace('.',','))+' h de '+E(String(Math.round(d.parcial.turno*100)/100).replace('.',','))+' h · sueldo '+M(d.base)).join('<br>')}</div>`;}
         x+=`<div style="height:1px;background:#F1E4DA;margin:2px 0"></div>`+li('Sueldo',M(p.earned-gas))+li('Gasolina',M(gas))+li('Ganado',M(p.earned));
         if(dsc.length)x+=dsc.map(r=>li('Descuento'+(r.descripcion?' · '+E(r.descripcion):''),'− '+M(r.monto),'#B42318')).join('');
         if(pg.length)x+=pg.map(r=>{const ad=/^adelanto/i.test(String(r.descripcion||''));return li((ad?'Adelanto':'Pago')+' · '+E(fd(r.fecha))+(r.descripcion&&!ad?' · '+E(r.descripcion):''),'− '+M(r.monto),'#15803D')}).join('');
