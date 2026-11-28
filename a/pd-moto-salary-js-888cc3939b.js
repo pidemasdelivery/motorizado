@@ -66,7 +66,7 @@
    ${res.previousDue>0.004?`<div class="pdslAlert">Pendiente de quincenas anteriores: ${money(res.previousDue)}</div>`:''}`;
   $('pdslCalTitle').textContent=cap(P.label)||'Quincena actual';
   $('pdslCal').innerHTML=(P.days||[]).map(d=>{const n=d.adjDay||S.parse(d.date).getDate();
-   const sub={ajuste:'Ajuste 30 días',ajusteFuturo:'Se suma al cerrar',dia31:'Incluido en el 30',trabajado:(d.parcial?'Trabajó '+String(Math.round(d.parcial.horas*100)/100).replace('.',',')+' h':'Trabajado')+(d.gas?' + gas':''),descanso:d.holiday?'Feriado pagado':'Descanso pagado',falta:'Falta',hoy:'Hoy · '+res.endAt,futuro:d.work?'Laborable':(d.rest?'Descanso':'—'),libre:'Libre',antes:'Antes del ingreso'}[d.status]||'';
+   const sub={ajuste:'Ajuste 30 días',ajusteFuturo:'Se suma al cerrar',dia31:'Incluido en el 30',trabajado:(d.horas?'Trabajó '+String(Math.round(d.horas*100)/100).replace('.',',')+' h':'Trabajado')+(d.gas?' + gas':''),descanso:d.holiday?'Feriado pagado':'Descanso pagado',falta:'Falta',hoy:'Hoy · '+res.endAt,futuro:d.work?'Laborable':(d.rest?'Descanso':'—'),libre:'Libre',antes:'Antes del ingreso'}[d.status]||'';
    const adv=d.adjDay?0:state.rows.filter(r=>String(r.tipo||'').toLowerCase()==='pago'&&/^adelanto/i.test(String(r.descripcion||''))&&String(r.fecha).slice(0,10)===d.date).reduce((a,r)=>a+(Number(r.monto)||0),0);
     return `<div class="pdslDay ${d.status}${d.adel?' adelantado':''}" data-date="${d.date}"><small>${E(d.adjDay?'Feb':SHORT[d.dow])}</small><b>${n}</b><small>${E(sub)}</small>${adv>0?`<i class="pdslAdvTag">Adelanto<b>${money(adv)}</b></i>`:''}</div>`}).join('');
   }
