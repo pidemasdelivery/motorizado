@@ -12,8 +12,13 @@
 <link rel="stylesheet" id="pd-modal-unico-css" href="a/pd-modal-unico-css-694db9cea3.css">
 <link rel="stylesheet" id="pd-ui-unico-css" href="a/pd-ui-unico-css-df149fc15a.css">
 
-<style id="pd-cargando">html.pdCarga,html.pdCarga body{background:#FFF9F5!important}html.pdCarga body>*{visibility:hidden!important}html.pdCarga body::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#FFF9F5;visibility:visible!important}html.pdCarga body::after{content:"";position:fixed;top:50%;left:50%;width:38px;height:38px;margin:-19px 0 0 -19px;z-index:2147483647;border-radius:50%;border:4px solid rgba(0,0,0,.10);border-top-color:#C4410C;animation:pdCargaGira .8s linear infinite;visibility:visible!important;box-sizing:border-box}@keyframes pdCargaGira{to{transform:rotate(360deg)}}html.pdCarga.pdCargaSale body>*{visibility:visible!important}html.pdCarga.pdCargaSale body::before,html.pdCarga.pdCargaSale body::after{opacity:0;transition:opacity .28s ease}</style><script>(function(){var h=document.documentElement;try{
-h.classList.add("pdCarga");var fin=false,t0=Date.now(),q=0,fuentes=false;
+<style id="pd-cargando">html.pdCarga,html.pdCarga body{background:#FFF9F5!important}html.pdCarga body>*{visibility:hidden!important}html.pdCarga body::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#FFF9F5;visibility:visible!important}html.pdCarga body::after{content:"";position:fixed;top:50%;left:50%;width:38px;height:38px;margin:-19px 0 0 -19px;z-index:2147483647;border-radius:50%;border:4px solid rgba(0,0,0,.10);border-top-color:#C4410C;animation:pdCargaGira .8s linear infinite;visibility:visible!important;box-sizing:border-box}@keyframes pdCargaGira{to{transform:rotate(360deg)}}html.pdCarga.pdCargaSale body>*{visibility:visible!important}html.pdCarga.pdCargaSale body::before,html.pdCarga.pdCargaSale body::after{opacity:0;transition:opacity .28s ease}
+/* Al abrir: el panel antiguo nunca se ve; se muestra la rueda hasta que el panel nuevo esté dibujado */
+html.pdArranque #appView,html.pdArranque #nav,html.pdArranque body>header:not(#pdAppShell){visibility:hidden!important}html.pdArranque:has(#appView:not(.hidden):not([hidden])),html.pdArranque:has(#appView:not(.hidden):not([hidden])) body{background:#FFF9F5!important}html.pdArranque:has(#appView:not(.hidden):not([hidden])) body::after{content:"";position:fixed;top:50%;left:50%;width:38px;height:38px;margin:-19px 0 0 -19px;z-index:2147483647;border-radius:50%;border:4px solid rgba(0,0,0,.10);border-top-color:#C4410C;animation:pdCargaGira .8s linear infinite;visibility:visible!important;box-sizing:border-box;opacity:1!important}</style><script>(function(){var h=document.documentElement;try{
+h.classList.add("pdCarga");
+/* se quita la primera vez que aparece el panel nuevo (o a los 15 s si no cargara) */
+function nuevoListo(){var x=document.querySelector("#pdAppShell>pd-app-moto");return !!(x&&x.style.display!=="none"&&x.shadowRoot&&x.shadowRoot.childElementCount>0)}
+h.classList.add("pdArranque");(function(){var t0=Date.now(),iv=setInterval(function(){var lg=document.getElementById("loginView");if(nuevoListo()||document.getElementById("pdPermGate")||(lg&&!lg.classList.contains("hidden")&&!lg.hidden&&lg.getClientRects().length)||Date.now()-t0>15000){h.classList.remove("pdArranque");clearInterval(iv)}},100)})();var fin=false,t0=Date.now(),q=0,fuentes=false;
 try{document.fonts.ready.then(function(){fuentes=true})}catch(e){fuentes=true}
 /* ¿Hay sesión guardada? Entonces se espera el panel; si no, el login */
 var ses=false;try{ses=!!localStorage.getItem("pidemas-motorizado-sesion")}catch(e){}
@@ -23,15 +28,15 @@ window.pdQuitarCarga=salir;
 (function sondeo(){
   if(fin)return;
   var tt=Date.now()-t0,base=(document.readyState==="complete"||(document.readyState==="interactive"&&tt>1800))&&(fuentes||tt>1500);
-  var listo=base&&(ve("appView")||(!ses&&ve("loginView"))||(ses&&ve("loginView")&&Date.now()-t0>4000)||!!document.getElementById("pdPermGate"));
+  var listo=base&&((ve("appView")&&!h.classList.contains("pdArranque"))||(!ses&&ve("loginView"))||(ses&&ve("loginView")&&Date.now()-t0>4000)||!!document.getElementById("pdPermGate"));
   if(listo&&!q)q=Date.now();if(!listo)q=0;
-  if((q&&Date.now()-q>200)||Date.now()-t0>6000){salir();return}
+  if((q&&Date.now()-q>200)||Date.now()-t0>9000){salir();return}
   setTimeout(sondeo,80)
 })();
 }catch(e){h.classList.remove("pdCarga")}})();</script>
 <link rel="stylesheet" id="pidemas-estilos" href="a/pidemas-estilos-css-9d57dfaf47.css">
 <meta name="pd-instalacion" content="1">
-<meta name="pd-version" content="202611271602">
+<meta name="pd-version" content="202611280942">
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script>
@@ -389,6 +394,7 @@ window.pdTxt=function(s){
 <script id="pd-subir-archivo" src="a/pd-subir-archivo-1032117075.js"></script>
 <script src="a/pd-avisos-nativo-da120c0a15.js" defer></script>
 <script id="pd-subir-foto" src="a/pd-subir-foto-0432f23dd5.js"></script>
+<script src="a/pd-boton-actualizar-c056153f83.js" defer></script>
 </body>
 
 </html>
