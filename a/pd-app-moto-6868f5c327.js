@@ -1,20 +1,21 @@
-window.pdAbrirGuia=function(url,y){try{
+window.pdAbrirGuia=function(url,y,titulo){try{
+  titulo=titulo||'Guía de uso';
   var old=document.querySelector('pd-guia-visor');if(old&&old.__cerrar)old.__cerrar();
-  try{sessionStorage.setItem('pdGuiaUrl',url)}catch(_){}
+  try{sessionStorage.setItem('pdGuiaUrl',url);sessionStorage.setItem('pdGuiaT',titulo)}catch(_){}
   var host=document.createElement('pd-guia-visor');
   host.style.cssText='all:initial;position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;display:block;background:#FFF9F5;overscroll-behavior:none';
   var r=host.attachShadow({mode:'open'});
-  r.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}.v{position:absolute;inset:0;display:flex;flex-direction:column;background:#FFF9F5}.h{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#FFF9F5;border-bottom:1px solid #F1E4DA}.x{width:44px;height:44px;border-radius:14px;border:1px solid #F1E4DA;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.x svg{width:22px;height:22px;display:block}.t{font:800 18px Inter,system-ui,-apple-system,sans-serif;color:#1F1A17}.c{flex:1 1 auto;position:relative;min-height:0;overflow:hidden}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#FFF9F5}</style><div class="v"><div class="h"><button class="x" type="button" aria-label="Cerrar guía"><svg viewBox="0 0 24 24" fill="none" stroke="#1F1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="t">Guía de uso</span></div><div class="c"><iframe title="Guía de uso" src="'+url+(url.indexOf('?')<0?'?':'&')+'app=1"></iframe></div></div>';
+  r.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}.v{position:absolute;inset:0;display:flex;flex-direction:column;background:#FFF9F5}.h{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#FFF9F5;border-bottom:1px solid #F1E4DA}.x{width:44px;height:44px;border-radius:14px;border:1px solid #F1E4DA;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.x svg{width:22px;height:22px;display:block}.t{font:800 18px Inter,system-ui,-apple-system,sans-serif;color:#1F1A17}.c{flex:1 1 auto;position:relative;min-height:0;overflow:hidden}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#FFF9F5}</style><div class="v"><div class="h"><button class="x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="#1F1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="t">'+titulo+'</span></div><div class="c"><iframe title="'+titulo+'" src="'+url+(url.indexOf('?')<0?'?':'&')+'app=1"></iframe></div></div>';
   var fr=r.querySelector('iframe');
   fr.addEventListener('load',function(){try{var w=fr.contentWindow;if(y)w.scrollTo(0,y);var t=null;w.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){try{sessionStorage.setItem('pdGuiaY',String(Math.round(w.scrollY)))}catch(_){}},200)},{passive:true})}catch(_){}});
   var esc=function(e){if(e.key==='Escape'&&host.isConnected){e.stopImmediatePropagation();e.preventDefault();cerrar()}};
-  function cerrar(){host.remove();document.removeEventListener('keydown',esc,true);try{sessionStorage.removeItem('pdGuiaUrl');sessionStorage.removeItem('pdGuiaY')}catch(_){}}
+  function cerrar(){host.remove();document.removeEventListener('keydown',esc,true);try{sessionStorage.removeItem('pdGuiaUrl');sessionStorage.removeItem('pdGuiaY');sessionStorage.removeItem('pdGuiaT')}catch(_){}}
   host.__cerrar=cerrar;
   document.addEventListener('keydown',esc,true);
   r.querySelector('.x').onclick=function(){cerrar()};
   (document.body||document.documentElement).appendChild(host);
 }catch(e){window.open(url,'_blank','noopener')}};
-(function(){try{var u=sessionStorage.getItem('pdGuiaUrl');if(u&&/^https:\/\/pidemas\.pe\/guia/.test(u)){var y=parseInt(sessionStorage.getItem('pdGuiaY')||'0',10)||0;setTimeout(function(){window.pdAbrirGuia(u,y)},700)}}catch(_){}})();
+(function(){try{var u=sessionStorage.getItem('pdGuiaUrl');if(u&&/^https:\/\/pidemas\.pe\/(guia|reglamento)/.test(u)){var y=parseInt(sessionStorage.getItem('pdGuiaY')||'0',10)||0;setTimeout(function(){window.pdAbrirGuia(u,y,sessionStorage.getItem('pdGuiaT')||'')},700)}}catch(_){}})();
 /* ===== Pidemás · Motorizado · app nueva =====
    Toda la app (Inicio, Pedidos, Caja, Billetera, Perfil, Avisos, Ruta, Rendimiento, Calificaciones e
    Historial) como páginas completas dentro de una caja aislada (Shadow DOM), con el diseño del pedido
@@ -34,7 +35,7 @@ window.pdAbrirGuia=function(url,y){try{
     home:S('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'),box:S('<path d="M4 7h16v13H4z"/><path d="M4 7l2-3h12l2 3"/><path d="M9 11h6"/>'),
     cash:S('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),wallet:S('<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4z"/><path d="M4 7V5h12"/><path d="M16 13.5h.01"/>'),
     user:S('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),bell:S('<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
-    help:S('<circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5v.01"/>'),
+    doc:S('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'),help:S('<circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5v.01"/>'),
     chev:S('<path d="M9 6l6 6-6 6"/>'),route:S('<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 16.5V11a4 4 0 0 1 4-4h5.5"/>'),
     chart:S('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),star:S('<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>'),
     clock:S('<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/>'),group:S('<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 3 6"/>'),
@@ -238,7 +239,7 @@ window.pdAbrirGuia=function(url,y){try{
     if(!nv.length&&!cu.length)h+=`<div class="vac">No tienes pedidos en curso.<br>Te avisamos con sonido cuando te asignen uno.</div>`;
     const sal=($('homeSalaryBalance')||{}).textContent||'S/ 0.00',caj=($('homeCashBalance')||{}).textContent||'S/ 0.00';
     h+=`<div class="two"><button type="button" class="mt" data-t="billetera"><span>Sueldo acumulado</span><b>${E(sal.trim())}</b><small>Abrir billetera</small></button><button type="button" class="mt" data-t="caja"><span>Saldo en caja</span><b>${E(caj.trim())}</b><small>Por entregar a Pidemás</small></button></div>`;
-    h+=tl('p:ruta',IC.route,'Ruta del día',cu.length?cu.length+' pedido'+(cu.length===1?'':'s')+' en curso':'Sin pedidos en curso')+tl('p:rendimiento',IC.chart,'Mi rendimiento','Entregas, tiempos y meta')+tl('p:calificaciones',IC.star,'Mis calificaciones','Lo que dicen los clientes')+tl('p:historial',IC.clock,'Historial','Buscar entregas pasadas')+tl('guia',IC.help,'Guía de uso','Aprende a usar tu app paso a paso');
+    h+=tl('p:ruta',IC.route,'Ruta del día',cu.length?cu.length+' pedido'+(cu.length===1?'':'s')+' en curso':'Sin pedidos en curso')+tl('p:rendimiento',IC.chart,'Mi rendimiento','Entregas, tiempos y meta')+tl('p:calificaciones',IC.star,'Mis calificaciones','Lo que dicen los clientes')+tl('p:historial',IC.clock,'Historial','Buscar entregas pasadas')+tl('guia',IC.help,'Guía de uso','Aprende a usar tu app paso a paso')+tl('reglamento',(IC.doc||IC.box),'Reglamento de trabajo','Normas para trabajar con Pidemás');
     h+=`<div class="btns b2"><button type="button" class="b g" data-a="grupo">${U.I.wa}Abrir grupo</button><button type="button" class="b" data-a="act">${IC.refresh}Actualizar</button></div>`;
     const foto=pr.foto_url||'';const nb=noLeidos();
     const f=new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'short',timeZone:'America/Lima'}).replace('.','');
@@ -588,6 +589,7 @@ window.pdAbrirGuia=function(url,y){try{
       case 'grupo':{let u='';try{u=String((ME()||{}).enlace_grupo_whatsapp||'').trim()}catch(_){}
         if(/^https:\/\/chat\.whatsapp\.com\//i.test(u))wa(u);else{aviso('Aún no tienes el enlace de tu grupo de WhatsApp. Pégalo en Perfil › Enlace del grupo de WhatsApp.');ir('perfil',null)}break}
       case 'guia':window.pdAbrirGuia('https://pidemas.pe/guia-motorizado/');break;
+      case 'reglamento':window.pdAbrirGuia('https://pidemas.pe/reglamento-motorizado/',0,'Reglamento de trabajo');break;
       case 'ayuda':if(window.pdVentana){const v=await window.pdVentana({ic:'q',titulo:'¿En qué te ayudamos?',html:'<p>Revisa la guía con capturas de cada paso, o escríbenos por WhatsApp.</p>',botones:[{k:'g',t:'Ver la guía paso a paso',sub:'Recoger, cobrar, entregar y tu caja',c:'o'},{k:'w',t:'Escribir a Pidemás',sub:'Te respondemos por WhatsApp',c:'g'}]});if(v==='g'){window.pdAbrirGuia('https://pidemas.pe/guia-motorizado/');break}if(v!=='w')break}wa('https://wa.me/'+adminTel()+'?text='+encodeURIComponent('Hola, soy motorizado de Pidemás y necesito ayuda.'));break;
       case 'caja:act':C.caja&&(C.caja.t=0);try{window.loadCash&&window.loadCash()}catch(_){}key='';pintar();break;
       case 'reg:ingreso':case 'reg:salida':F.caja={modo:A==='reg:ingreso'?'ingreso':'salida',monto:'',origen:'',otro:'',msg:'',ok:''};ir('caja','registrar');break;
