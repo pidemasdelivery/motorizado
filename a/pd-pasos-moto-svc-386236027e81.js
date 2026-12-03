@@ -431,7 +431,7 @@
         LC.forEach(q=>{const z=(d.cl=d.cl||{})[q.n]||(d.cl[q.n]={}),nom=q.nombre||'Lugar '+q.n,abierto=e===1&&!reg&&curL&&curL.n===q.n,sigue=e===1&&!reg&&!q.hecho&&!abierto;
           h+=`<div class="sum" style="gap:10px${abierto&&tot>1?';border-color:#C4410C':''}"><div class="lbl"${abierto&&tot>1?' style="color:#9A330A"':''}>${abierto&&tot>1?'Estás en este lugar · ':sigue?'Siguiente · ':''}${tot>1?'Lugar '+q.n+' de '+tot:'Lugar de compra'}${q.hecho&&q.hecho!=='ok'?' · comprado '+E(U.hora(q.hecho)):''}</div>`+U.who(nom,'Compra aquí'+(q.n===1?' · pedido '+E(U.ref(id)):''),'')+
             (q.hecho?'':irA(q.mapa,tot>1?'Ir al lugar '+q.n:'Ir al lugar de compra'))+
-            (dlOk?`<div class="li"><span>Delivery de este lugar</span><b>${M(q.n===1?Math.max(0,Math.round((servicio(o)-PR.reduce((a,x)=>a+(Number(x.costo_delivery)||0),0))*100)/100):Number(q.costo_delivery))}</b></div>`:'')+
+            (false&&dlOk?`<div class="li"><span>Delivery de este lugar</span><b>${M(q.n===1?Math.max(0,Math.round((servicio(o)-PR.reduce((a,x)=>a+(Number(x.costo_delivery)||0),0))*100)/100):Number(q.costo_delivery))}</b></div>`:'')+
             (q.n===1&&Number(o.compra_adelanto)>0&&!q.hecho?`<div style="background:#FFF4EC;border:1.5px solid #F1C9B2;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px"><div class="li" style="margin:0"><span>Pidemás te dio para esta compra</span><b style="color:#C4410C">${M(Number(o.compra_adelanto))}</b></div><div class="li" style="margin:0"><span>Por cobrar al cliente</span><b>${M(Number(o.compra_adelanto))} + delivery ${M(servicio(o))} = ${M(Number(o.compra_adelanto)+servicio(o))}</b></div><span style="font-size:13px;color:#6B5E55">Si la compra cuesta otro monto, escribe el real al comprar.</span></div>`:'')+
             `<div class="lbl" style="margin-top:4px">Qué comprar</div>`+qComp(q.que)+(q.n===1?fotosC(o):'')+(q.obs?`<div class="lbl" style="margin-top:4px">Observaciones</div>`+qComp(q.obs):'');
           if(q.hecho&&q.monto!=null&&!abierto){const li=(k,v,c)=>`<div class="li"><span>${k}</span><b style="text-align:right${c?';color:'+c:''}">${v}</b></div>`;
@@ -469,7 +469,7 @@
               U.who(nom,'Recojo aquí'+(q.n===1?' · pedido '+E(U.ref(id)):'')+(q.que?' · '+E(q.que):''),'',true)+U.addr(q.direccion,q.referencia)+
               U.contact(q.mapa,q.telefono,msgW)+
               (q.a_nombre?`<div class="li"><span>Pedido a nombre de</span><b>${E(q.a_nombre)}</b></div>`:'')+
-              (q.costo_delivery!=null&&q.costo_delivery!==''?`<div class="li"><span>Delivery de este punto</span><b>${E(U.money(q.costo_delivery))}</b></div>`:'')+
+              (false&&q.costo_delivery!=null&&q.costo_delivery!==''?`<div class="li"><span>Delivery de este punto</span><b>${E(U.money(q.costo_delivery))}</b></div>`:'')+
               (alRecoger(o)&&o.pago_confirmado!==true&&(q.n===1?!PR.some(z=>z.paga_aqui):q.paga_aqui)?U.st('Aquí cobras el servicio · '+M(o.total)+' (todos los puntos)'):'')+
               (ok?U.st('Recogido aquí','ok'):e!==1?'':aqui?`<button type="button" class="b o" data-act="pt${q.n}">Ya recogí en el punto ${q.n}</button>`:`<button type="button" class="b o" data-act="pl${q.n}">Llegué a ${E(nom)}</button>`)+`</div>`});
         }
