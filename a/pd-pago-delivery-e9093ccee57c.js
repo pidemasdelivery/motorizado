@@ -34,11 +34,11 @@
     if(efMoto){
       const rec=o.delivery_efectivo_recibido_en;
       r={tipo:'efectivo_moto',quien:'El negocio',forma:'Efectivo al motorizado al recoger',cobra:moto?'Tú (motorizado)':'Motorizado'};
-      if(rec)r.estado={t:'El motorizado cobró '+M(mon)+' en efectivo al negocio · '+hora(rec),k:'ok'};
+      if(rec)r.estado={t:(moto?'Ya cobraste el delivery en efectivo al negocio':'El motorizado cobró '+M(mon)+' en efectivo al negocio')+' · '+hora(rec),k:'ok'};
       else r.estado={t:moto?'Cobra '+M(mon)+' en efectivo al negocio cuando recojas el pedido.':'Pendiente: el motorizado cobra '+M(mon)+' en efectivo al negocio al recoger el pedido.',k:rec?'ok':''};
       r.accion=moto?(rec?'Ya registraste este cobro en tu caja.':'Cobra '+M(mon)+' en efectivo al negocio al recoger. Es solo el delivery: al cliente no le cobras nada, ya pagó todo.')
         :'El motorizado cobra '+M(mon)+' en efectivo al negocio al recoger y lo registra en su caja. El cliente ya pagó todo.';
-      r.cobrable=moto&&!rec;
+      r.cobrable=moto&&!rec;r.ver=!moto||!rec;
     }else if(pa==='pagado'||pa==='yape_negocio'){
       const yn=pa==='yape_negocio';
       r={tipo:pa,quien:'El negocio',forma:'Le paga a Pidemás',cobra:'Pidemás (al negocio)'};
@@ -47,9 +47,10 @@
       else if(o.delivery_captura_en)r.estado={t:'El negocio subió la captura del pago · '+hora(o.delivery_captura_en)+'. Confirma que te llegó el Yape antes de marcarlo cobrado.',k:''};
       else if(avisoNeg)r.estado={t:'El negocio envió una captura de pago por WhatsApp. Confirma que te llegó el Yape antes de marcarlo cobrado.',k:''};
       else r.estado={t:'Pendiente: el negocio aún debe '+M(mon)+' a Pidemás.',k:'mal'};
-      if(yn)r.accion=moto?'Cobras '+M(tot)+' al cliente con el Yape del negocio. El delivery ('+M(mon)+') se lo cobra Pidemás al negocio, no tú.'
+      r.ver=!moto;
+      if(yn)r.accion=moto?'Cobras '+M(tot)+' al cliente con el Yape del negocio. El delivery lo cobra Pidemás al negocio, no tú.'
         :'El motorizado cobra '+M(tot)+' con el Yape del negocio. Tú cobras '+M(mon)+' de delivery al negocio.';
-      else r.accion=moto?'No cobras nada al cliente: ya pagó todo. El delivery ('+M(mon)+') lo cobra Pidemás al negocio.'
+      else r.accion=moto?'No cobras nada al cliente: ya pagó todo. El delivery lo cobra Pidemás al negocio.'
         :'El motorizado no cobra nada: el cliente ya pagó todo. Tú cobras '+M(mon)+' de delivery al negocio.';
     }else{
       const sd=pa==='solo_delivery';
@@ -58,9 +59,10 @@
         const rec=num(o.monto_recibido);
         r.estado={t:'Pago confirmado'+(met!=='yape'&&met!=='plim'&&rec>0?' · recibido '+M(rec):'')+' · '+metTxt,k:'ok'};
       }else r.estado={t:'Por cobrar al cliente al entregar',k:''};
+      r.ver=!moto||(sd&&!cobrado);
       if(sd)r.accion=moto?'Cobras '+M(mon)+' al cliente solo por el delivery ('+metTxt+'). Los productos ya los pagó al negocio.'
         :'El motorizado cobra '+M(mon)+' al cliente solo por el delivery ('+metTxt+'). Los productos ya los pagó al negocio.';
-      else r.accion=moto?'Cobras '+M(tot)+' al cliente ('+metTxt+'). Incluye el delivery de '+M(mon)+'.'
+      else r.accion=moto?'Cobras '+M(tot)+' al cliente ('+metTxt+').'
         :'El motorizado cobra '+M(tot)+' al cliente ('+metTxt+'), con el delivery de '+M(mon)+' incluido.';
     }
     r.monto=mon;
@@ -81,7 +83,7 @@
       if(modo==='estado')return U.st(E(d.estado.t),d.estado.k)+botones;
       let h='',tar='';
       /* Cómo se calculó la tarifa (si el pedido la guardó) */
-      const m=tarifa(o);
+      const m=rol==='moto'?null:tarifa(o);
       if(m){
         const filas=String(m.detalle||'').split(';').map(x=>x.trim()).filter(Boolean).map(x=>{
           const j=x.lastIndexOf('=');return j>0?[x.slice(0,j).trim(),num(x.slice(j+1))]:[x,null]});
@@ -100,7 +102,7 @@
           '<div class="li t"><span>Delivery</span><b>'+E(M(d.monto))+'</b></div></div>';
       }
       /* el monto del delivery se muestra una sola vez: en la tarifa si existe, si no en la tabla de pago */
-      h='<div class="sum"><div class="lbl">Pago del delivery</div>'+((tar||rol!=='moto')?'':li('Delivery',M(d.monto)))+
+      h='<div class="sum"><div class="lbl">Pago del delivery</div>'+((tar||rol!=='moto'||!d.ver)?'':li('Delivery',M(d.monto)))+
         li('Lo paga',d.quien)+li('Forma',d.forma)+li('Lo cobra',d.cobra)+'</div>'+
         U.st(E(d.estado.t),d.estado.k)+U.note(E(d.accion))+botones+tar;
       return h;
