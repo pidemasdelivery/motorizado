@@ -60,7 +60,8 @@
   function enCola(tipo,t,v){const p=cola.then(()=>abrir(tipo,t,v));cola=p.catch(()=>{});return p}
   window.pdConfirmar=t=>enCola('confirm',t);
   /* ¿De dónde sacó el vuelto? → 'caja' | 'propio' | null (cancelar) */
-  window.pdElegirVuelto=function(vuelto,total,paga){return enCola('vuelto',[vuelto,total,paga])};
+  /* el vuelto siempre sale de la caja del motorizado (no se pregunta): el admin le repone el efectivo desde su panel */
+  window.pdElegirVuelto=function(vuelto,total,paga){return Promise.resolve('caja')};
   window.pdPedir=(t,v)=>enCola('prompt',t,v);
   window.pdInfo=t=>enCola('info',t);
   window.pdAviso=function(texto){
