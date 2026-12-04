@@ -39,7 +39,7 @@
     else if(u&&u.estado==='firmado'&&u.inicio>hoy())c='Firmado · empieza el '+fl(u.inicio);
     else if(u&&u.estado==='firmado')c='Venció el '+fl(u.fin);
     else c='Aún no tienes contrato';
-    const efe=Pa.filter(x=>x.metodo==='efectivo'&&!x.recibido_confirmado_en);
+    const efe=Pa.filter(x=>(x.metodo==='efectivo'||(x.metodo==='yape'&&!x.comprobante))&&!x.recibido_confirmado_en);
     const nuevas=Bo.filter(x=>!x.visto_en).length+Pa.filter(x=>x.comprobante&&!x.comprobante_visto_en).length+efe.length;
     const b=nuevas?nuevas+(nuevas===1?' documento nuevo':' documentos nuevos')+' · tócalo para verlo':Bo.length||Pa.length?'Boletas y capturas de tus pagos':'Aún no tienes boletas ni pagos';
     window.__pdDocsEst={c,b,pend:!!p,nuevas};
@@ -50,11 +50,11 @@
   async function avisarEfectivo(L){
     if(!window.pdVentana||document.getElementById('pdPermGate'))return;
     const t=L.reduce((a,x)=>a+Number(x.monto||0),0);
-    const v=await window.pdVentana({ic:'i',titulo:'Confirma tu pago en efectivo',html:`<p>Pidemás registró ${L.length===1?'un pago':L.length+' pagos'} de tu sueldo en efectivo por <b>S/ ${t.toFixed(2)}</b>. Confirma que lo recibiste para que quede la constancia.</p>`,botones:[{k:'s',t:'Revisar y confirmar',c:'o'},{k:'n',t:'Más tarde'}],cancelar:false});
+    const v=await window.pdVentana({ic:'i',titulo:'Confirma tu pago',html:`<p>Pidemás registró ${L.length===1?'un pago':L.length+' pagos'} de tu sueldo (efectivo o Yape) por <b>S/ ${t.toFixed(2)}</b>. Confirma que lo recibiste para que quede la constancia.</p>`,botones:[{k:'s',t:'Revisar y confirmar',c:'o'},{k:'n',t:'Más tarde'}],cancelar:false});
     if(v==='s')abrirBoletas();
   }
   async function confirmarEfectivo(x){
-    const txt='¿Recibiste S/ '+Number(x.monto||0).toFixed(2)+' en efectivo?\n'+(x.descripcion||'Pago de sueldo');
+    const txt='¿Recibiste S/ '+Number(x.monto||0).toFixed(2)+(x.metodo==='yape'?' por Yape':' en efectivo')+'?\n'+(x.descripcion||'Pago de sueldo');
     let si=false;if(window.pdVentana){si=(await window.pdVentana({ic:'i',titulo:'Confirmar pago recibido',html:`<p>${E(txt).replace('\n','<br>')}</p><p style="color:#6B5E55;font-size:14px">Confirma solo si ya tienes el dinero en la mano.</p>`,botones:[{k:'s',t:'Sí, lo recibí',c:'o'},{k:'n',t:'Todavía no'}],cancelar:false}))==='s'}else si=confirm(txt);
     if(!si)return false;
     const r=await cli().rpc('moto_confirmar_pago_sueldo',{p_id:x.id});if(r.error){aviso('No se pudo confirmar: '+r.error.message);return false}
@@ -117,7 +117,7 @@
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#9A8578" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>`).join(''):`<div style="font:600 14px Inter,system-ui,sans-serif;color:#6B5E55;text-align:center;padding:20px 12px;background:#fff;border-radius:16px;border:1px dashed #E3CFC2;margin-bottom:10px">Aún no tienes boletas. Cuando Pidemás suba tu boleta de cada quincena, aparecerá aquí.</div>`)
       +tit('Pagos de tu sueldo')+(Pa.length?Pa.map(x=>`<button type="button" data-p="${x.id}" style="width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid #F1E4DA;border-radius:16px;padding:12px;margin:0 0 10px;font-family:Inter,system-ui,sans-serif;cursor:pointer">
         <span style="flex:0 0 44px;height:44px;border-radius:14px;background:#E6F4EA;color:#15803D;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px">S/</span>
-        <span style="flex:1;min-width:0"><b style="display:block;font-size:16px;color:#1F1A17">S/ ${Number(x.monto||0).toFixed(2)} · ${E(x.descripcion||'Pago de sueldo')}</b><span style="font-size:13px;color:#6B5E55">${E(pPer(x.periodo))}${pPer(x.periodo)?' · ':''}${x.metodo==='efectivo'?(x.recibido_confirmado_en?'Efectivo · confirmaste que lo recibiste':'<b style="color:#C4410C">Efectivo</b> · confirma que lo recibiste'):x.comprobante?(x.comprobante_visto_en?'Yape · ver captura del pago':'<b style="color:#C4410C">Captura nueva</b> · tócala'):'Sin captura todavía'}</span>${x.metodo==='efectivo'&&!x.recibido_confirmado_en?`<span data-cf="${x.id}" role="button" style="display:inline-flex;margin-top:8px;align-items:center;justify-content:center;height:38px;padding:0 14px;border-radius:12px;background:#C4410C;color:#fff;font-weight:800;font-size:14px">Confirmar que lo recibí</span>`:''}</span>
+        <span style="flex:1;min-width:0"><b style="display:block;font-size:16px;color:#1F1A17">S/ ${Number(x.monto||0).toFixed(2)} · ${E(x.descripcion||'Pago de sueldo')}</b><span style="font-size:13px;color:#6B5E55">${E(pPer(x.periodo))}${pPer(x.periodo)?' · ':''}${(x.metodo==='efectivo'||(x.metodo==='yape'&&!x.comprobante))?(x.recibido_confirmado_en?(x.metodo==='yape'?'Yape':'Efectivo')+' · confirmaste que lo recibiste':'<b style="color:#C4410C">'+(x.metodo==='yape'?'Yape':'Efectivo')+'</b> · confirma que lo recibiste'):x.comprobante?(x.comprobante_visto_en?'Yape · ver captura del pago':'<b style="color:#C4410C">Captura nueva</b> · tócala'):'Sin confirmar todavía'}</span>${(x.metodo==='efectivo'||(x.metodo==='yape'&&!x.comprobante))&&!x.recibido_confirmado_en?`<span data-cf="${x.id}" role="button" style="display:inline-flex;margin-top:8px;align-items:center;justify-content:center;height:38px;padding:0 14px;border-radius:12px;background:#C4410C;color:#fff;font-weight:800;font-size:14px">Confirmar que lo recibí</span>`:''}</span>
         ${x.comprobante?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#9A8578" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>':''}</button>`).join(''):`<div style="font:600 14px Inter,system-ui,sans-serif;color:#6B5E55;text-align:center;padding:20px 12px;background:#fff;border-radius:16px;border:1px dashed #E3CFC2">Aún no hay pagos registrados.</div>`)};
     pinta();
     const v=window.pdVerDoc({titulo:'Mis boletas y pagos',html:''});
