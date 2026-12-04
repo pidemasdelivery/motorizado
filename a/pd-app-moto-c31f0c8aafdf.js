@@ -390,7 +390,14 @@ window.pdAbrirGuia=function(url,y,titulo){try{
     if(t&&t!==antes&&!/guardad|actualizad|correct/i.test(t))f.msg=t;else{f.ok='Cambios guardados.';f.file=null}
   }
   /* =============== AVISOS =============== */
+  /* Dinero que te dieron y falta confirmar (caja o pago de sueldo, en efectivo o Yape): se confirma desde la campana */
+  const pcfCarga=()=>cargar('porconf',async()=>{const id=(ME()||{}).id;if(!id)return [];
+    const [a,b]=await Promise.all([D().from('movimientos_caja').select('id,monto,descripcion,metodo,creado_en').eq('motorizado_id',id).eq('tipo','ingreso').not('metodo','is',null).is('recibido_confirmado_en',null).is('comprobante_url',null).order('creado_en',{ascending:false}).limit(20),
+      D().from('control_sueldos').select('id,monto,descripcion,metodo,fecha,creado_en').eq('motorizado_id',id).eq('tipo','pago').not('metodo','is',null).is('recibido_confirmado_en',null).is('comprobante',null).order('creado_en',{ascending:false}).limit(20)]);
+    return [...(a.data||[]).map(x=>({k:'caja',...x})),...(b.data||[]).map(x=>({k:'sueldo',...x}))].sort((x,y)=>String(y.creado_en).localeCompare(String(x.creado_en)))});
+  const pcfN=()=>{const c=C.porconf;return c&&c.data?c.data.length:0};
   function avisos(){
+    pcfCarga();
     const c=cargar('avisos',async()=>{const r=await D().from('notificaciones').select('*').eq('usuario_id',SES().user.id).order('creado_en',{ascending:false}).limit(60);if(r.error)throw r.error;return r.data||[]});
     const head=top('Notificaciones','Avisos',null,true);
     if(!c.data)return {head,body:c.err?`<div class="err">${E(c.err)}</div>`:'<div class="load">Cargando avisos…</div>'};
@@ -398,12 +405,14 @@ window.pdAbrirGuia=function(url,y,titulo){try{
     const leido=n=>n.leida||(typeof pdReadLocal==='function'&&pdReadLocal().has(String(n.id)));
     const L2=c.data.filter(n=>F.av==='todos'||cat(n)===F.av);
     let h=`<div class="chips">${[['todos','Todos'],['pedidos','Pedidos'],['caja','Caja'],['sistema','Sistema']].map(x=>`<button type="button" data-av="${x[0]}" class="${F.av===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+    {const pc=(C.porconf&&C.porconf.data)||[];if(pc.length)h+=`<div class="lbl" style="margin:6px 2px 0">Por confirmar · ${pc.length}</div>`+pc.map(x=>{const yp=x.metodo==='yape',lim=String(x.descripcion||'').replace(/^(INGRESO DE ADMINISTRADOR|EFECTIVO PARA (COMPRA|ENCOMIENDA))\s*·\s*/i,'').replace(/\s*·\s*(Yape|Efectivo)\s*$/i,'');
+      return `<div class="av2" style="flex-direction:column;align-items:stretch;gap:8px;border-color:#E2A07E"><div style="display:flex;gap:12px;align-items:flex-start"><span class="ic">${x.k==='sueldo'?IC.wallet:IC.cash}</span><span class="tx"><b>${x.k==='sueldo'?'Te pagaron':'Te dieron'} ${M(x.monto)} ${yp?'por Yape':'en efectivo'}</b><span>${E(lim||(x.k==='sueldo'?'Pago de sueldo':'Para tu caja'))}</span><small>${E(fecha(x.creado_en))}</small></span></div><button type="button" class="b o" style="height:44px" data-a="pcf:${x.k}:${E(x.id)}">Confirmar que lo recibí</button></div>`}).join('')}
     h+=L2.length?L2.map(n=>`<button type="button" class="av2" data-nd="${E(n.id)}"><span class="ic">${cat(n)==='caja'?IC.cash:cat(n)==='pedidos'?IC.box:/sueldo|billetera|adelanto|pago a motorizado/i.test(String(n.titulo||'')+' '+String(n.mensaje||''))?IC.wallet:/cuenta|perfil|contraseñ|suspend|reactiv/i.test(String(n.titulo||''))?IC.user:IC.home}</span><span class="tx"><b>${E(n.titulo||'Aviso de Pidemás')}</b><span style="white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${E(n.mensaje||'')}</span><small>${E(fecha(n.creado_en))} · Toca para ver el detalle</small></span>${leido(n)?'':'<span class="pt"></span>'}</button>`).join(''):'<div class="vac">No hay avisos en esta categoría.</div>';
     if(c.data.some(n=>!leido(n)))h+=`<button type="button" class="b" style="height:46px" data-a="av:leer">${XI.check}Marcar todo como leído</button>`;
     {const d=F.avd&&c.data.find(n=>String(n.id)===String(F.avd));if(d)h+=`<div style="position:fixed;inset:0;z-index:50;background:rgba(31,26,23,.45);display:flex;align-items:flex-end" data-a="ad:cerrar"><div style="background:#FFF;width:100%;max-height:85%;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 24px;box-sizing:border-box"><div style="font-size:12px;font-weight:700;color:#6B5E55">${E(fecha(d.creado_en))}</div><div style="font-size:20px;font-weight:800;margin:6px 0 10px">${E(d.titulo||'Aviso de Pidemás')}</div><div style="font-size:16px;line-height:1.5;white-space:pre-line;color:#1F1A17">${E(d.mensaje||'')}</div>${d.pedido_id?`<button type="button" class="b o" style="height:52px;margin-top:16px;width:100%" data-o="${E(d.pedido_id)}">Ver pedido ${E(ref(d.pedido_id))}</button>`:''}<button type="button" class="b" style="height:48px;margin-top:10px;width:100%" data-a="ad:cerrar">Cerrar</button></div></div>`}
     return {head,body:h};
   }
-  function noLeidos(){const c=C.avisos;if(c&&c.data)return c.data.filter(n=>!n.leida&&!(typeof pdReadLocal==='function'&&pdReadLocal().has(String(n.id)))).length;return Number(($('topNotifBadge')||{}).textContent)||0}
+  function noLeidos(){const c=C.avisos;if(c&&c.data)return c.data.filter(n=>!n.leida&&!(typeof pdReadLocal==='function'&&pdReadLocal().has(String(n.id)))).length+pcfN();return Number(($('topNotifBadge')||{}).textContent)||0}
   /* =============== RUTA DEL DÍA =============== */
   const pt=(a,b)=>a!=null&&b!=null&&a!==''&&b!==''&&!isNaN(a)&&!isNaN(b)?[+a,+b]:null;
   const km=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
@@ -588,6 +597,10 @@ window.pdAbrirGuia=function(url,y,titulo){try{
     if(A.startsWith('avs:')){if(a.disabled)return;a.disabled=true;try{if(window.PdAvisos)await window.PdAvisos.accion(A.slice(4))}finally{a.disabled=false;key='';pintar()}return}
     if(A.startsWith('acep:')||A.startsWith('rech:')){if(a.disabled)return;a.disabled=true;try{const id=A.slice(5);if(A[0]==='a'){if(typeof window.acceptOrder==='function')await window.acceptOrder(id)}else if(typeof window.rejectOrder==='function')await window.rejectOrder(id)}finally{a.disabled=false;key='';pintar()}return}
     if(A.startsWith('quin:')){const k=A.slice(5),cur=window.__pdQuinAb;window.__pdQuinAb=cur===k?null:k;key='';pintar();return}
+    if(A.startsWith('pcf:')){if(a.disabled)return;const [,k,id]=A.split(':'),x=((C.porconf&&C.porconf.data)||[]).find(z=>String(z.id)===id);if(!x)return;const yp=x.metodo==='yape';
+      const si=window.pdVentana?(await window.pdVentana({ic:'i',titulo:'¿Recibiste '+M(x.monto)+(yp?' por Yape':' en efectivo')+'?',html:yp?'<p>Confirma solo si ya te llegó el Yape.</p>':'<p>Confirma solo si ya lo tienes en la mano.</p>',botones:[{k:'s',t:'Sí, lo recibí',c:'o'},{k:'n',t:'Todavía no'}],cancelar:false}))==='s':window.confirm('¿Recibiste '+M(x.monto)+(yp?' por Yape':' en efectivo')+'?');
+      if(!si)return;a.disabled=true;try{const r=await D().rpc(k==='sueldo'?'moto_confirmar_pago_sueldo':'moto_confirmar_caja',{p_id:id});if(r.error){aviso('No se pudo confirmar: '+r.error.message);return}
+        C.porconf.data=C.porconf.data.filter(z=>String(z.id)!==id);if(C.caja)C.caja.t=0;try{window.pdDocsMoto&&window.pdDocsMoto.cargar&&window.pdDocsMoto.cargar(true)}catch(_){}}finally{a.disabled=false;key='';pintar()}return}
     if(A.startsWith('cjconf:')){if(a.disabled)return;const id=A.slice(7),L=(C.caja&&C.caja.data)||[],x=L.find(z=>String(z.id)===id);if(!x)return;
       const si=window.pdVentana?(await window.pdVentana({ic:'i',titulo:'¿Recibiste '+M(window.PdCaja.amount(x))+(x.metodo==='yape'?' por Yape':' en efectivo')+'?',html:x.metodo==='yape'?'<p>Pidemás registró que te envió este dinero por Yape para tu caja. Confirma solo si ya te llegó.</p>':'<p>Pidemás registró que te dio este efectivo para tu caja. Confirma solo si ya lo tienes en la mano.</p>',botones:[{k:'s',t:'Sí, lo recibí',c:'o'},{k:'n',t:'Todavía no'}],cancelar:false}))==='s':window.confirm('¿Recibiste '+M(window.PdCaja.amount(x))+(x.metodo==='yape'?' por Yape':' en efectivo')+'?');
       if(!si)return;a.disabled=true;try{const r=await D().rpc('moto_confirmar_caja',{p_id:id});if(r.error){aviso('No se pudo confirmar: '+r.error.message);return}x.recibido_confirmado_en=r.data||new Date().toISOString()}finally{a.disabled=false;key='';pintar()}return}
@@ -634,6 +647,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
     }
   }
   setInterval(pintar,700);
+  setInterval(()=>{if(host&&host.style.display!=='none')pcfCarga()},60000);
   setInterval(()=>{if(host&&host.style.display!=='none')cargar('avisos',async()=>{const r=await D().from('notificaciones').select('*').eq('usuario_id',SES().user.id).order('creado_en',{ascending:false}).limit(60);if(r.error)throw r.error;return r.data||[]})},60000);
   window.pdAppMoto={pintar,ir,navH:()=>{if(!host||host.style.display==='none'||!root)return 0;const n=root.querySelector('.nv');return n?n.offsetHeight:0}};
 })();
