@@ -16,6 +16,9 @@
     return `<div style="border-radius:18px;border:1.5px solid #EBB896;background:#FFFFFF;padding:12px 14px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px"><b style="font-size:15px;color:#9A330A">Servicio combinado</b><span style="font-size:14px;color:#6B5E55;line-height:1.4">Este pedido va junto con ${G.length>1?'estos servicios':'este servicio'} del mismo cliente:</span>${G.map(x=>`<button type="button" data-act="grp" data-id="${E(x.id)}" style="display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;padding:8px 12px;border-radius:14px;border:1.5px solid #F1E4DA;background:#FFFFFF;font:inherit;font-size:15px;color:#1F1A17;text-align:left;cursor:pointer"><span style="flex:1;min-width:0"><b>${E(N[x.tipo_servicio]||'Pedido')}</b> · ${E(U.ref(x.id))}</span><span style="font-size:14px;font-weight:800;color:#C4410C">Ver</span></button>`).join('')}</div>`}
   const D=()=>{try{return db}catch(e){return window.db}};
   const ME=()=>{try{return moto}catch(e){return null}};
+  /* quién cobra: moto (efectivo), pidemas (Yape o al final: el motorizado no cobra), pagado */
+  const cobraDe=o=>{const c=String(o&&o.cobra||'');if(c)return c;const pm=String(o.pago_servicio_momento||'').toLowerCase();if(o.pago_acordado==='pagado'||pm==='pagado')return 'pagado';if(pm==='al_final'||String(o.metodo_pago||'').toLowerCase()==='yape')return 'pidemas';return 'moto'};
+  const cobraPd=o=>cobraDe(o)==='pidemas';
   const tipo=o=>{const t=String(o?.tipo_servicio||'').toLowerCase();return t.includes('encomienda')?'enc':t.includes('compra')?'compra':t.includes('recojo')?'recojo':''};
   const esSvc=o=>!!o&&!!tipo(o);
   const st=o=>String(o?.estado||'').toLowerCase().trim();
@@ -32,13 +35,13 @@
   const cCmpOk=o=>!!o.compras_cobro_en;
   const cExt=o=>cPed(o)+cCmp(o);
   const metExt=o=>o.cobro_pedido_metodo||o.compras_cobro_metodo;
-  const prepago=o=>tipo(o)==='compra'?false:(o.pago_acordado==='pagado'||(o.pago_confirmado===true&&!(Number(o.monto_recibido)>0)));
+  const prepago=o=>cobraDe(o)==='pagado'||(tipo(o)==='compra'?false:(o.pago_acordado==='pagado'||(o.pago_confirmado===true&&!(Number(o.monto_recibido)>0))));
   /* compra: solo efectivo o Yape, y siempre se cobra (compra + servicio) al entregar */
   const compraCobrada=o=>tipo(o)==='compra'&&o.pago_confirmado===true&&Number(o.monto_recibido)>0;
   const momento=o=>{const m=String(o.pago_servicio_momento||'').toLowerCase();if(m)return m;if(o.pago_confirmado===true)return 'pagado';return yape(o)?'recojo_yape':'recojo_efectivo'};
-  const alRecoger=o=>typeof window.pdCobraAlRecoger==='function'?!!window.pdCobraAlRecoger(o):false;
+  const alRecoger=o=>cobraDe(o)!=='moto'?false:typeof window.pdCobraAlRecoger==='function'?!!window.pdCobraAlRecoger(o):false;
   const cobroRecPend=o=>alRecoger(o)&&o.pago_confirmado!==true&&Number(o.total)>0&&!['asignado','entregado','cancelado'].includes(st(o));
-  const alFinal=o=>String(o.pago_servicio_momento||'').toLowerCase()==='al_final';
+  const alFinal=o=>cobraPd(o)||String(o.pago_servicio_momento||'').toLowerCase()==='al_final';
   const delEnt=o=>tipo(o)!=='enc'&&!alFinal(o)&&!alRecoger(o)&&!prepago(o)&&aCobrarD(o)>0;
   const aCobrar=o=>Math.round(((delEnt(o)?aCobrarD(o):0)+cExt(o))*100)/100;
   const cobroEntrega=o=>tipo(o)!=='enc'&&(delEnt(o)||cExt(o)>0);
@@ -610,7 +613,9 @@
       }
       if(hc){const s2=S(1.5);if(s2){s2.body=msg+hc;s2.locked='Se muestra al terminar el recojo';const tc=Number(o.compras_total)||0;s2.sum=tc>0?'Gastaste '+M(tc):cmpFalta(o)+' compra'+(cmpFalta(o)===1?'':'s')+' por hacer'}}
       if(hayCmp)s.sum=remN+(o.que_se_lleva?' · '+o.que_se_lleva:'');
-      if(e>=1&&cobroRecPend(o))s.body+=bloqueCobroRec(o);
+      if(cobraPd(o))s.body+=U.st('No cobras: este pedido lo cobra Pidemás'+(String(o.pago_servicio_momento||'').toLowerCase()==='al_final'?' (el cliente paga al final)':' (el cliente le yapea a Pidemás)')+(cPed(o)>0?'. Solo cobras el producto contra entrega: '+M(cPed(o)):''),'ok');
+      else if(cobraDe(o)==='pagado')s.body+=U.st('Ya pagado · no cobres el servicio','ok');
+      else if(e>=1&&cobroRecPend(o))s.body+=bloqueCobroRec(o);
       else if(alRecoger(o)&&o.pago_confirmado===true)s.body+=U.st('Cobro registrado · '+M(o.total)+' · '+(yape(o)?'Yape':'Efectivo'),'ok');
       else if(t==='enc'&&momento(o)==='pagado')s.body+=U.st('Ya pagado · no cobres nada','ok');
       else if(t==='enc'&&momento(o)==='al_final')s.body+=U.note('No cobres ahora: el cliente paga después de recibir la guía y la clave.');

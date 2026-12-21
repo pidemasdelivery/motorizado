@@ -13,7 +13,7 @@
   const st=o=>String(o?.estado||'').toLowerCase().trim();
   const aCobrar=o=>o.pago_acordado==='solo_delivery'?Number(o.costo_delivery||0):Number(o.total||0);
   const prepago=o=>o.pago_acordado==='pagado'||(o.pago_confirmado===true&&!(Number(o.monto_recibido)>0));
-  const hayCobro=o=>!prepago(o)&&aCobrar(o)>0;
+  const hayCobro=o=>!['pidemas','pagado'].includes(String(o.cobra||''))&&!prepago(o)&&aCobrar(o)>0;
   const yape=o=>String(o.metodo_pago||'').toLowerCase()==='yape';
   const efectivo=o=>!yape(o)&&String(o.metodo_pago||'').toLowerCase()!=='plim';
   const draft=id=>{const d=window.__pidemasCashDrafts||{};return d[String(id)]||''};

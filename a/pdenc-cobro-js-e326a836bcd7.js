@@ -8,7 +8,7 @@
   const isRec=o=>String(o?.tipo_servicio||'').toLowerCase().includes('recojo');
   
 
-  const alRecoger=o=>{if(isEnc(o)){const m=momento(o);return m==='recojo_efectivo'||m==='recojo_yape'}if(isRec(o)){const m=String(o.pago_servicio_momento||'').toLowerCase();return m==='recojo_efectivo'||m==='recojo_yape'}return false};
+  const alRecoger=o=>{if(o&&o.cobra&&o.cobra!=='moto')return false;if(isEnc(o)){const m=momento(o);return m==='recojo_efectivo'||m==='recojo_yape'}if(isRec(o)){const m=String(o.pago_servicio_momento||'').toLowerCase();return m==='recojo_efectivo'||m==='recojo_yape'}return false};
   window.pdCobraAlRecoger=alRecoger;
   const pendiente=o=>{const s=String(o.estado||'').toLowerCase();return alRecoger(o)&&o.pago_confirmado!==true&&Number(o.total)>0&&!['asignado','entregado','cancelado'].includes(s)};
   const ST=window.__peCobroState=window.__peCobroState||{};
