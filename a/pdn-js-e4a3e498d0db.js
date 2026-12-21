@@ -57,7 +57,10 @@
     box.querySelector(`[data-key="${CSS.escape(key)}"]`)?.remove();
     /* un solo aviso por pedido: la tarjeta de pedido nuevo reemplaza al aviso simple */
     if(kind==='nuevo'&&pedidoId)box.querySelectorAll(`[data-key$=":${CSS.escape(String(pedidoId))}"]`).forEach(x=>x.remove());
-    const card=document.createElement('div');
+    {const sig=String(title||'').split(/[\s:]/)[0]+'|'+((String(title||'')+' '+String(text||'')).match(/S\/\s?\d+(?:\.\d+)?/)||[''])[0];
+     if(sig.indexOf('|S/')>0&&[...box.children].some(c=>c.dataset.sig===sig)){logActivity({kind,title,text,pedidoId});return}
+     var pdSig=sig}
+    const card=document.createElement('div');card.dataset.sig=pdSig;
     card.className='pdA'+(kind==='nuevo'?' urgent':kind==='cancel'?' cancel':'');card.dataset.key=key;card.setAttribute('role','alert');
     const acts=actions||(pedidoId?[{label:'Ver pedido',main:true,run:()=>openOrder(pedidoId)}]:[]);
     card.innerHTML=`<span class="pdAIcon">${ICON[kind]||'<i class="ti ti-bell" aria-hidden="true"></i>'}</span><span class="pdATitle">${E(title)}</span><button type="button" class="pdAClose" aria-label="Cerrar">×</button><span class="pdAText">${E(text||'')}</span>${acts.length?`<div class="pdAActs">${acts.map((a,i)=>`<button type="button" data-i="${i}" class="${a.main?'main':''}">${E(a.label)}</button>`).join('')}</div>`:''}<span class="pdASound" hidden>Toca aquí para activar el sonido de los avisos.</span>`;
@@ -65,7 +68,7 @@
     card.querySelectorAll('.pdAActs button').forEach(b=>b.onclick=async e=>{e.stopPropagation();const a=acts[+b.dataset.i];dismiss(card);try{await a.run()}catch(err){}});
     card.addEventListener('click',()=>{Snd.ready();card.querySelector('.pdASound').hidden=true});
     box.prepend(card);
-    while(box.children.length>4)dismiss(box.lastElementChild);
+    while(box.children.length>2)dismiss(box.lastElementChild);
     const ok=await Snd.play(kind);
     if(!ok&&Snd.on)card.querySelector('.pdASound').hidden=false;
     osNotify(title,text,{tag:key,pedidoId,sticky,vib:(Snd.PAT[kind]||Snd.PAT.info).vib});
