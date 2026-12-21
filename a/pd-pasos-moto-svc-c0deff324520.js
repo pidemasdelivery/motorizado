@@ -701,7 +701,14 @@
         else{const v=draft(id),vals=[];[10,20,50,100,200].forEach(z=>{const r=Math.ceil(monto/z)*z;if(r>monto+0.004&&!vals.includes(r))vals.push(r)});
           h+=mpCampo('cash',v,'Total '+M(monto))+`<div data-vuelto>${mpVuelto(v,monto)}</div>`}
         if(!pY&&!soloPed(o)&&!cCmp(o)&&window.PdYapeP&&PdYapeP.despuesHtml)h+=PdYapeP.despuesHtml(o);
-        s.body=h;}}
+        s.body=h;}
+        if(s.state==='locked'){/* visible desde el inicio: solo lectura, se cobra al llegar donde el cliente */
+          const pYv=soloPed(o)?false:yape(o),fp=soloPed(o)?'Efectivo o Yape':(pYv?'Yape':'Efectivo');
+          s.ver=1;s.locked=M(monto)+' · '+fp+(sinMonto(o)?' + la compra':'');
+          s.body=`<div class="amt"><div class="k">${t==='compra'&&sinMonto(o)?'Cobro al cliente (servicio + la compra)':'Cobro al cliente al entregar'}</div><div class="n">${M(monto)}${sinMonto(o)?' + compra':''}</div></div>`+
+            `<div class="li"><span>Forma de pago</span><b>${fp}</b></div>`+
+            (t==='compra'?`<div class="sum"><div class="lbl">Montos</div><div class="li"><span>Compra</span><b>${Number(o.subtotal)>0?M(o.subtotal):'Lo que gastes'}</b></div><div class="li"><span>Servicio</span><b>${M(servicio(o))}</b></div></div>`:'')+
+            cpBox+U.note('Cobras al llegar donde el cliente.');}}
       /* 4 · Confirmar entrega */
       {const s=S(4);s.locked=cobro?'Se muestra después de cobrar':'Se muestra al llegar donde el cliente';s.sum='Entregado';
         s.body=msg+(cobro?'':U.st(alFinal(o)?'No cobras: el cliente le paga al final a Pidemás.':alRecoger(o)?'Lo cobras al recoger ('+M(Number(o.total)||0)+'): al entregar no cobras nada.':prepago(o)?'Ya está pagado: no cobres nada.':'No hay nada que cobrar.','ok'))+rapidos(o,'rec',3);}

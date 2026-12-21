@@ -137,7 +137,12 @@
         const v=draft(o.id);const tot=monto;const vals=[];[10,20,50,100,200].forEach(x=>{const r=Math.ceil(tot/x)*x;if(r>tot+0.004&&!vals.includes(r))vals.push(r)});
         h+=mpCampo('cash',v,'Total '+M(tot))+`<div data-vuelto>${mpVuelto(v,tot)}</div>`;
       }
-      s.body=h+(window.PdVueltoLocal?PdVueltoLocal.tarjeta(o,!yape(o)):'');}
+      s.body=h+(window.PdVueltoLocal?PdVueltoLocal.tarjeta(o,!yape(o)):'');
+      if(s.state==='locked'){const tot=Number(o.total)||0,del=Number(o.costo_delivery)||0,sub=Number(o.subtotal)||Math.max(0,tot-del);
+        s.ver=1;s.locked=M(monto)+' · '+(yape(o)?'Yape':'Efectivo');
+        s.body=`<div class="amt"><div class="k">${sd?'Cobro solo del delivery':'Cobro al cliente al entregar'}</div><div class="n">${M(monto)}</div></div><div class="li"><span>Forma de pago</span><b>${yape(o)?'Yape':'Efectivo'}</b></div>`+
+          `<div class="sum"><div class="lbl">Montos</div><div class="li"><span>Productos</span><b>${sd?'Pagado aparte':M(sub)}</b></div><div class="li"><span>Delivery</span><b>${M(del)}</b></div><div class="li t"><span>Total a cobrar</span><b>${M(monto)}</b></div></div>`+
+          U.note('Cobras al llegar donde el cliente.');}}
     /* 5 · Confirmar entrega */
     {const s=S(4);s.locked=cobro?'Se muestra después de cobrar':'Se muestra al llegar donde el cliente';s.sum='Código verificado';
       s.body=(pideCod(o)?U.note('Pide al cliente los <b>4 dígitos</b> que ve en su app.')+
