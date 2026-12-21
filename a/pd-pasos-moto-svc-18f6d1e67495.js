@@ -432,6 +432,7 @@
   /* Con cuánto paga el cliente (lo anota el admin o la tienda): al iniciar el pedido avisa cuánto vuelto llevar */
   const pagaCon=o=>{try{if(typeof extractCashPayment!=='function')return 0;const p=extractCashPayment(o.observaciones,o.total);return Number(p&&p.paid)>0?Number(p.paid):0}catch(_){return 0}};
   function avisoVuelto(o,cobra,sinTotal){const pc=pagaCon(o);if(!(pc>0)||!efectivo(o)||o.pago_confirmado===true)return '';
+    if(alRecoger(o)){cobra=Number(o.total)||0;sinTotal=false}/* se cobra al recoger: el «paga con» es para el servicio */
     const fila=(k,v)=>'<div class="li"><span>'+k+'</span><b>'+v+'</b></div>',vu=Math.round((pc-cobra)*100)/100;
     return '<div class="sum"><div class="lbl">Detalle del pago</div>'+(sinTotal?'':fila('Total a cobrar',M(cobra)))+fila('Paga con','Efectivo '+M(pc))+
       (sinTotal?'<span style="font-size:13px">El vuelto sale al registrar lo que gastaste.</span>':vu>0.004?'<div class="vto" style="margin-top:4px"><span>Lleva de vuelto</span><b>'+M(vu)+'</b></div>'+(window.PdVueltoLocal?PdVueltoLocal.html(o,vu):''):fila('Vuelto','No necesita'))+'</div>'}
