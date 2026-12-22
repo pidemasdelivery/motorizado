@@ -613,7 +613,7 @@
       }
       if(hc){const s2=S(1.5);if(s2){s2.body=msg+hc;s2.locked='Se muestra al terminar el recojo';const tc=Number(o.compras_total)||0;s2.sum=tc>0?'Gastaste '+M(tc):cmpFalta(o)+' compra'+(cmpFalta(o)===1?'':'s')+' por hacer'}}
       if(hayCmp)s.sum=remN+(o.que_se_lleva?' · '+o.que_se_lleva:'');
-      if(cobraPd(o))s.body+=U.st('No cobras: este pedido lo cobra Pidemás'+(String(o.pago_servicio_momento||'').toLowerCase()==='al_final'?' (el cliente paga al final)':' (el cliente le yapea a Pidemás)')+(cPed(o)>0?'. Solo cobras el producto contra entrega: '+M(cPed(o)):''),'ok');
+      if(cobraPd(o))s.body+=U.st('No cobras: este pedido lo cobra Pidemás'+(cPed(o)>0?'. Solo cobras el producto contra entrega: '+M(cPed(o)):''),'ok');
       else if(cobraDe(o)==='pagado')s.body+=U.st('Ya pagado · no cobres el servicio','ok');
       else if(e>=1&&cobroRecPend(o))s.body+=bloqueCobroRec(o);
       else if(alRecoger(o)&&o.pago_confirmado===true)s.body+=U.st('Cobro registrado · '+M(o.total)+' · '+(yape(o)?'Yape':'Efectivo'),'ok');
@@ -717,7 +717,7 @@
             cpBox+U.note('Cobras al llegar donde el cliente.');}}
       /* 4 · Confirmar entrega */
       {const s=S(4);s.locked=cobro?'Se muestra después de cobrar':'Se muestra al llegar donde el cliente';s.sum='Entregado';
-        s.body=msg+(cobro?'':U.st(alFinal(o)?'No cobras: el cliente le paga al final a Pidemás.':alRecoger(o)?'Lo cobras al recoger ('+M(Number(o.total)||0)+'): al entregar no cobras nada.':prepago(o)?'Ya está pagado: no cobres nada.':'No hay nada que cobrar.','ok'))+rapidos(o,'rec',3);}
+        s.body=msg+(cobro?'':U.st(alFinal(o)?'No cobras: este pedido lo cobra Pidemás.':alRecoger(o)?'Lo cobras al recoger ('+M(Number(o.total)||0)+'): al entregar no cobras nada.':prepago(o)?'Ya está pagado: no cobres nada.':'No hay nada que cobrar.','ok'))+rapidos(o,'rec',3);}
     }
 
     /* no se puede deslizar si falta el monto que se necesita (se actualiza mientras escribe) */

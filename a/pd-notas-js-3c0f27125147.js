@@ -19,7 +19,7 @@
 
 const ESC=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bonito=v=>{let x=String(v||'').trim();if(/^[a-z0-9]+(_[a-z0-9]+)+$/i.test(x))x=x.replace(/_/g,' ');return x?x.charAt(0).toUpperCase()+x.slice(1):x};
-const INFO=[[/paga al final|después de recibir la guía/i,'<i class="ti ti-cash" aria-hidden="true"></i>'],[/^Paga quien (envía|recibe)/i,'<i class="ti ti-cash" aria-hidden="true"></i>'],[/Servicio ya pagado|no cobrar/i,'<i class="ti ti-cash" aria-hidden="true"></i>'],[/\+18|DNI al entregar/i,'<i class="ti ti-ban" aria-hidden="true"></i>'],[/^Pago (en efectivo|por Yape)/i,'<i class="ti ti-cash" aria-hidden="true"></i>']];
+const INFO=[[/paga al final|Paga a Pidemás|después de recibir la guía/i,'<i class="ti ti-cash" aria-hidden="true"></i>'],[/^Paga quien (envía|recibe)/i,'<i class="ti ti-cash" aria-hidden="true"></i>'],[/Servicio ya pagado|no cobrar/i,'<i class="ti ti-cash" aria-hidden="true"></i>'],[/\+18|DNI al entregar/i,'<i class="ti ti-ban" aria-hidden="true"></i>'],[/^Pago (en efectivo|por Yape)/i,'<i class="ti ti-cash" aria-hidden="true"></i>']];
 function render(el,t){
 const blk=el.closest('.pdRouteBlock,.pdMBlock');const kick=blk&&blk.querySelector('.pdRouteKicker,.pdMKicker');
 if(kick&&!/nota|paquete/i.test(kick.textContent)){el.textContent=t;return}
@@ -27,7 +27,7 @@ const rows=[],info=[],free=[];
 t.split('\n').map(x=>x.trim()).filter(Boolean).forEach(x=>{
 
 
-if(/paga al final|después de recibir la guía|^Paga quien (envía|recibe)|Servicio ya pagado|no cobrar|^Pago (en efectivo|por Yape)/i.test(x))return;
+if(/paga al final|Paga a Pidemás|después de recibir la guía|^Paga quien (envía|recibe)|Servicio ya pagado|no cobrar|^Pago (en efectivo|por Yape)/i.test(x))return;
 
 
 if(el.closest('#pidemasOrderFullModal')&&/^(DNI de quien (envía|recibe)|Tipo de encomienda)\s*:/i.test(x))return;
