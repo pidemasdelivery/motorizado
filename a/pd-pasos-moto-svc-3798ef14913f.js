@@ -70,7 +70,8 @@
     t=t.replace(/(?:Servicio marcado como PAGADO|Pago en efectivo|Pago por Yape|Paga quien (?:envía|recibe)|El cliente paga al final)[^|]*/gi,' ');
     t=t.replace(/(?:Pide el servicio|Ubicación(?: de recojo| de entrega| del cliente)?|Referencia de recojo|Pedido a nombre de|Qué se lleva|Entregar a|Compra solicitada|Monto de la compra|Comprobante|DNI\/RUC|Nombre comprobante|Razón social|Dirección fiscal|Lugar de compra|Tipo de encomienda|DNI de quien (?:envía|recibe)|¿De dónde desea la compra\?|¿Qué desea que compremos\?)\s*:[^|]*?(?=\s+(?:Pide el servicio|Ubicación|Referencia de recojo|Pedido a nombre|Qué se lleva|Entregar a|Compra solicitada|Monto de la compra|Comprobante|DNI|Nombre comprobante|Razón social|Dirección fiscal|Lugar de compra|Tipo de encomienda|CAMBIO DE PAGO)\b|\s*\||$)/gi,' ');
     t=t.replace(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+){2,}\b/g,' ');
-    const L=t.split(/\||·/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);return (window.pdNotas?pdNotas(L):L).join(' · ');
+    const SIS=/^(Creado por Pidem[aá]s|Editado por Pidem[aá]s|Pedido desde la web|Distancia:|Paga a Pidem[aá]s|El cliente le paga la compra|El cliente paga la compra y el delivery|El cliente paga el servicio)/i;/* líneas del sistema que ya se ven en el pedido */
+    const L=t.split(/\||·/).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x&&!SIS.test(x));return (window.pdNotas?pdNotas(L):L).join(' · ');
   }
   /* ---------- datos de compra (vienen escritos en las observaciones) ---------- */
   function compra(o){
