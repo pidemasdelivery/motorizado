@@ -149,7 +149,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
   function head(s,i,open){
     const cls=s.state==='done'?'d':s.state==='active'?'a':'l';
     const sub=s.state==='locked'?s.locked:(s.state==='done'&&!open?s.sum:'');
-    return `<div class="card ${cls}${open?' open':''}" data-i="${i}"><button type="button" class="head" data-toggle="${i}" aria-expanded="${open}"><span class="dot">${s.state==='done'?I.check:(i+1)}</span><span class="hx"><span class="ht">${E(s.title)}</span>${sub?`<span class="hs">${E(sub)}</span>`:''}</span>${s.state==='locked'&&!s.ver?I.lock:I.chev}</button>${open&&(s.state!=='locked'||s.body)?`<div class="body">${s.state==='locked'&&!s.ver?'<div class="prev">Vista previa: este paso se activa más adelante.</div>':''}${s.body||''}</div>`:''}</div>`;
+    return `<div class="card ${cls}${open?' open':''}" data-i="${i}"><button type="button" class="head" data-toggle="${i}" aria-expanded="${open}"><span class="dot">${s.state==='done'?I.check:(i+1)}</span><span class="hx"><span class="ht">${E(s.title)}</span>${sub?`<span class="hs">${E(sub)}</span>`:''}</span>${s.state==='locked'?I.lock:I.chev}</button>${open&&s.state!=='locked'?`<div class="body">${s.state==='locked'&&!s.ver?'<div class="prev">Vista previa: este paso se activa más adelante.</div>':''}${s.body||''}</div>`:''}</div>`;
   }
 
   function render(){
@@ -163,7 +163,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
     const act=cur.root.activeElement;
     if(act&&act.tagName==='INPUT'&&cur.lastActive===ai)return;
     cur.key=key;
-    if(cur.lastActive!==ai){cur.open={};if(ai>=0){cur.open[ai]=true;cur.irA=ai}m.steps.forEach((x,k)=>{if(x.ver&&x.state==='locked')cur.open[k]=true});cur.lastActive=ai}
+    if(cur.lastActive!==ai){cur.open={};if(ai>=0){cur.open[ai]=true;cur.irA=ai}cur.lastActive=ai}
     const list=cur.root.querySelector('.list');const sc=list?list.scrollTop:0;
     const n=m.steps.length;
     const bars=m.steps.map(s=>`<i class="${s.state==='done'?'d':s.state==='active'?'a':''}"></i>`).join('');
@@ -192,7 +192,7 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
     const r=cur.root,m=cur.m;
     r.querySelector('.back').onclick=()=>close();
     r.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>{cur.open.info=!cur.open.info;cur.key=null;render()});
-    r.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{const i=+b.dataset.toggle;const s=m.steps[i];if(!s||(s.state==='locked'&&!s.body))return;cur.open[i]=!cur.open[i];if(cur.open[i])cur.irA=i;cur.key=null;render()});
+    r.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{const i=+b.dataset.toggle;const s=m.steps[i];if(!s||s.state==='locked')return;cur.open[i]=!cur.open[i];if(cur.open[i])cur.irA=i;cur.key=null;render()});
     r.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{const a=((cur&&cur.alt)||m.alt||[])[+b.dataset.alt];if(a&&a.run)a.run()});
     r.querySelectorAll('[data-act]').forEach(b=>{const f=m.acts&&m.acts[b.dataset.act];if(!f)return;const ev=b.tagName==='INPUT'?'input':'click';b.addEventListener(ev,e=>f(b,e))});
     const sl=r.querySelector('.sl');if(!sl||!m.cta)return;
