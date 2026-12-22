@@ -559,8 +559,17 @@
               (z.edit?`<button type="button" class="b" data-act="gcan${q.n}">Cancelar el cambio</button>`:'')}
           h+=`</div>`});
         h+=(cp.comp||cp.doc?`<div class="sum"><div class="lbl">Comprobante</div>${cp.comp?`<div class="li"><span>Tipo</span><b>${E(cap1(cp.comp))}</b></div>`:''}${cp.doc?`<div class="li"><span>${/factura/i.test(cp.comp||'')?'RUC':'DNI'}</span><b>${E(cp.doc)}</b></div>`:''}${cp.cnom?`<div class="li"><span>Nombre</span><b>${E(cp.cnom)}</b></div>`:''}${cp.craz?`<div class="li"><span>Razón social</span><b>${E(cp.craz)}</b></div>`:''}${cp.cdir?`<div class="li"><span>Dirección fiscal</span><b>${E(cp.cdir)}</b></div>`:''}</div>`:'');
+        if(e>=1&&Number(o.subtotal)>0){/* resumen claro de la compra: cuánto, con qué dinero, total y quién cobra */
+          const sv=servicio(o),g=Number(o.subtotal)||0,ad=Number(o.compra_adelanto)||0,cp2=cPagada(o),pd=cobraPd(o),pg=cobraDe(o)==='pagado';
+          const li=(k,v,st2)=>`<div class="li"><span>${k}</span><b style="text-align:right${st2?';'+st2:''}">${v}</b></div>`;
+          const tot=cp2?sv:g+sv;
+          h+=`<div class="sum"><div class="lbl">Resumen de la compra</div>`+li('Gastado en la compra',M(g))+
+            li('Se pagó con',cp2?'El cliente ya la pagó':ad>0?'Efectivo que te dio Pidemás ('+M(ad)+')':'Tu caja')+
+            li('Delivery',M(sv))+li(cp2?'Total a cobrar (solo delivery)':'Total del pedido',M(tot),'font-size:16px')+
+            li('Lo cobra',pg?'Nadie: ya pagado':pd?'Pidemás':'Tú, al entregar',pd||pg?'color:#15803D':'color:#9A330A')+`</div>`+
+            (!cp2&&ad<=0?U.note(pd||pg?'Los '+M(g)+' salieron de tu caja. Como el pedido lo cobra Pidemás, se descuentan de lo que entregas al cuadrar.':'Los '+M(g)+' salieron de tu caja y los recuperas al cobrar los '+M(tot)+'.'):'')}
         if(e>=1&&e<9){const sv=servicio(o);
-          if(Number(o.subtotal)>0)h+=U.st('Compra registrada · gastaste '+M(o.subtotal),'ok');/* los montos y el cobro se ven en el paso Cobrar */
+          if(Number(o.subtotal)>0){}
           else if(cPagada(o)&&lugaresCompra(o).every(q=>q.hecho))h+=U.st('Compra ya pagada · recogida. Al entregar cobras solo el delivery ('+M(sv)+')','ok');
           else{const sum=sumaLugares(o);if(sum!=null)h+=`<div class="note" data-gt>${U.I.info}<span>Gastaste <b>${M(sum)}</b> en total. Sale de tu caja y se suma al cobro: cobrarás <b>${M(sum+sv)}</b> (servicio ${M(sv)}).</span></div>`}}
         s.body=msg+avisoVuelto(o,aCobrar(o),sinMonto(o))+h;
