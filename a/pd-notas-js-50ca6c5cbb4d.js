@@ -1,5 +1,7 @@
 (function(){
   if(window.__pdNotas)return; window.__pdNotas=true;
+  /* líneas que el sistema agrega y ya se ven en el pedido (pago, lugar, distancia): no se repiten en las notas */
+  const SISTEMA=/^(Creado por Pidem[aá]s|Editado por Pidem[aá]s|Pedido desde la web|Distancia:|Paga a Pidem[aá]s|El cliente paga al final|El cliente le paga la compra|El cliente paga la compra y el delivery|El cliente paga el servicio|Compra solicitada:|Lugar de compra:|Pago (en efectivo|por Yape)\s*·|Paga quien (env[ií]a|recibe))/i;
   function limpiar(t){
     let s=String(t||'');
     s=s.replace(/__PIDEMAS_[A-Z_]+__\s*\{[\s\S]*?\}/g,'')
@@ -10,7 +12,7 @@
        .replace(/\bPRODUCTO_MAYOR_18_VERIFICAR_DNI\b/g,'Producto +18: pedir DNI al entregar')
        .replace(/Servicio marcado como PAGADO;?\s*no cobrar monto al cliente/gi,'Servicio ya pagado: no cobrar')
        .replace(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+){2,}\b/g,'');
-    const partes=s.split(/\s*[|·\n]\s*/).map(x=>x.trim().replace(/^[;,.\s]+|[;,\s]+$/g,'')).filter(x=>x&&!/^[^:]{2,40}:\s*$/.test(x)&&!/^PAQUETES ADICIONALES/i.test(x)&&!/^Paquete\s+\d+\s*:/i.test(x)&&!/^Ubicaci[oó]n[^:]*:\s*https?:\/\//i.test(x)&&!/^Pago en efectivo:\s*S\//i.test(x)&&!/^Pago por Yape:\s*pendiente/i.test(x));
+    const partes=s.split(/\s*[|·\n]\s*/).map(x=>x.trim().replace(/^[;,.\s]+|[;,\s]+$/g,'')).filter(x=>x&&!/^[^:]{2,40}:\s*$/.test(x)&&!/^PAQUETES ADICIONALES/i.test(x)&&!/^Paquete\s+\d+\s*:/i.test(x)&&!/^Ubicaci[oó]n[^:]*:\s*https?:\/\//i.test(x)&&!/^Pago en efectivo:\s*S\//i.test(x)&&!/^Pago por Yape:\s*pendiente/i.test(x)&&!SISTEMA.test(x));
     const vistos=new Set();
     const L=partes.filter(x=>{const k=x.toLowerCase();if(vistos.has(k))return false;vistos.add(k);return true});return (window.pdNotas?window.pdNotas(L):L).join('\n');
   }
