@@ -17,7 +17,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
 }catch(e){window.open(url,'_blank','noopener')}};
 (function(){try{var u=sessionStorage.getItem('pdGuiaUrl');if(u&&/^https:\/\/pidemas\.pe\/(guia|reglamento)/.test(u)){var y=parseInt(sessionStorage.getItem('pdGuiaY')||'0',10)||0;setTimeout(function(){window.pdAbrirGuia(u,y,sessionStorage.getItem('pdGuiaT')||'')},700)}}catch(_){}})();
 /* ===== Pidemás · Motorizado · app nueva =====
-   Toda la app (Inicio, Pedidos, Caja, Billetera, Perfil, Avisos, Ruta, Rendimiento, Calificaciones e
+   Toda la app (Inicio, Pedidos, Caja, Billetera, Perfil, Avisos, Ruta, Rendimiento e
    Historial) como páginas completas dentro de una caja aislada (Shadow DOM), con el diseño del pedido
    por pasos. Usa los datos y las acciones de la app de siempre. */
 (function(){
@@ -520,19 +520,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
     h+=`<div class="cd"><div class="lbl">Mi meta de hoy</div>${meta?`<div class="li"><b>${d.hoy} de ${meta} entregas</b><span style="color:#6B5E55">${pc}%</span></div><div class="bar"><s style="width:${pc}%"></s></div>`:'<div style="color:#6B5E55;font-size:15px">Ponte una meta de entregas para hoy.</div>'}<div style="display:flex;gap:8px"><div class="fld" style="flex:1"><label for="rmM" style="position:absolute;width:1px;height:1px;overflow:hidden">Meta</label><input id="rmM" inputmode="numeric" maxlength="3" placeholder="Ej. 15" value="${meta||''}" data-in="meta"></div><button type="button" class="b o" style="height:54px" data-a="meta">Guardar meta</button></div></div>`;
     return {head,body:h};
   }
-  /* =============== CALIFICACIONES =============== */
-  function calificaciones(){
-    const head=top('Clientes','Mis calificaciones',null,true);
-    const c=cargar('cal',async()=>{const r=await D().from('calificaciones').select('pedido_id,estrellas_motorizado,comentario,creado_en').eq('motorizado_id',ME().id).order('creado_en',{ascending:false}).limit(300);if(r.error)throw r.error;return (r.data||[]).filter(x=>Number(x.estrellas_motorizado)>0)});
-    if(!c.data)return {head,body:c.err?`<div class="err">${E(c.err)}</div>`:'<div class="load">Cargando…</div>'};
-    const L2=c.data;if(!L2.length)return {head,body:'<div class="vac">Todavía no tienes calificaciones. Cuando los clientes califiquen tus entregas, las verás aquí.</div>'};
-    const p=L2.reduce((s,x)=>s+Number(x.estrellas_motorizado),0)/L2.length,st=v=>'★'.repeat(Math.round(v))+'☆'.repeat(5-Math.round(v));
-    let h=`<div class="amt"><div class="k">Tu promedio</div><div class="n">${p.toFixed(1)}</div><div class="pill"><span class="stars">${st(p)}</span>&nbsp;${L2.length} opinión${L2.length===1?'':'es'}</div></div>`;
-    h+=`<div class="cd">${[5,4,3,2,1].map(n=>{const k=L2.filter(x=>Math.round(x.estrellas_motorizado)===n).length;return `<div style="display:flex;align-items:center;gap:10px"><b style="width:28px">${n}★</b><div class="bar" style="flex:1"><s style="width:${Math.round(k*100/L2.length)}%"></s></div><b style="width:24px;text-align:right">${k}</b></div>`}).join('')}</div>`;
-    const com=L2.filter(x=>x.comentario).slice(0,25);
-    h+=`<div class="cd"><div class="lbl">Comentarios</div>${com.length?com.map(x=>`<div class="mv"><span class="tx"><span class="stars">${st(x.estrellas_motorizado)}</span><b style="font-weight:500">${E(x.comentario)}</b><span>${E(fecha(x.creado_en))}</span></span></div>`).join(''):'<div style="color:#6B5E55;font-size:15px">Sin comentarios todavía.</div>'}</div>`;
-    return {head,body:h};
-  }
+  
   /* =============== HISTORIAL =============== */
   function historial(){
     const head=top('Entregas pasadas','Historial',null,true);
@@ -575,7 +563,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
     return true;
   }
   function vista(){
-    if(sub)return ({avisos,ruta,rendimiento,calificaciones,historial,registrar})[sub]();
+    if(sub)return ({avisos,ruta,rendimiento,historial,registrar})[sub]();
     return ({inicio,pedidos,caja,billetera,perfil})[tab]();
   }
   function pintar(){
@@ -623,7 +611,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
   function ir(t,s){
     const antes=sub||tab;if(s&&t&&t!==tab&&!sub)regreso=tab;else if(!s)regreso=null;tab=t||tab;sub=s||null;key='';
     if(sub&&!history.state?.pdApp)try{history.pushState({pdApp:1},'')}catch(_){}
-    if(antes!==(sub||tab)){scrollMem[sub||tab]=0;if(sub)C[{ruta:'ruta',rendimiento:'rend',calificaciones:'cal',historial:'hist',avisos:'avisos'}[sub]]&&(C[{ruta:'ruta',rendimiento:'rend',calificaciones:'cal',historial:'hist',avisos:'avisos'}[sub]].t=0)}
+    if(antes!==(sub||tab)){scrollMem[sub||tab]=0;if(sub)C[{ruta:'ruta',rendimiento:'rend',historial:'hist',avisos:'avisos'}[sub]]&&(C[{ruta:'ruta',rendimiento:'rend',historial:'hist',avisos:'avisos'}[sub]].t=0)}
     if(tab==='caja'&&!sub&&C.caja)C.caja.t=0;if(tab==='caja'&&!sub&&antes!=='registrar')F.caja.ok='';if(tab==='billetera'&&!sub&&C.sueldo)C.sueldo.t=0;
     if(tab==='perfil'&&!sub)F.perfil=null;
     pintar();

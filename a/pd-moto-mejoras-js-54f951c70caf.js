@@ -1,4 +1,4 @@
-/* Ruta del día · Ganancias · Calificaciones · Descanso · Aviso de llegada · Historial · Recordatorio de cierre de caja */
+/* Ruta del día · Ganancias · Descanso · Aviso de llegada · Historial · Recordatorio de cierre de caja */
 (function(){
   if(window.__pdMotoMej)return;window.__pdMotoMej=1;
   const $=id=>document.getElementById(id);
@@ -35,7 +35,7 @@
   function tarjeta(){
     const home=$('pdHomeCard');if(!home||!home.parentNode)return;const m=ME();if(!m)return;
     let c=$('pdmmTools');
-    if(!c){c=document.createElement('section');c.id='pdmmTools';c.addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(!b)return;({descanso,ruta,rendimiento,calificaciones,historial})[b.dataset.mm]()})}
+    if(!c){c=document.createElement('section');c.id='pdmmTools';c.addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(!b)return;({descanso,ruta,rendimiento,historial})[b.dataset.mm]()})}
     if(c.previousElementSibling!==home)home.after(c);
     const des=!!m.en_descanso,act=OR().filter(o=>ACTIVOS.includes(est(o))).length;
     const hd='<button type="button" data-mm="descanso" class="pdmmDes '+(des?'on':'')+'"><i></i><span><b>'+(des?'Estás en descanso':'Disponible para pedidos')+'</b><small>'+(des?'Toca para volver a estar disponible':'Toca si vas a almorzar o descansar')+'</small></span></button>';
@@ -109,18 +109,7 @@
     pint();
   }
 
-  /* ---------- 3. Calificaciones ---------- */
-  let calP=0,calN=0;
-  async function leerCal(){const m=ME();if(!m)return [];const r=await D().from('calificaciones').select('pedido_id,estrellas_motorizado,comentario,creado_en').eq('motorizado_id',m.id).order('creado_en',{ascending:false}).limit(300);const L=(r.data||[]).filter(c=>Number(c.estrellas_motorizado)>0);calN=L.length;calP=L.length?L.reduce((s,c)=>s+Number(c.estrellas_motorizado),0)/L.length:0;return L}
-  async function calificaciones(){
-    const b=hoja('Mis calificaciones','<p class="pdmmMut">Cargando…</p>');const L=await leerCal().catch(()=>[]);
-    if(!L.length){b.innerHTML='<p class="pdmmMut">Todavía no tienes calificaciones. Cuando los clientes califiquen tus entregas, las verás aquí.</p>';return}
-    const st=v=>'★'.repeat(Math.round(v))+'☆'.repeat(5-Math.round(v));
-    b.innerHTML='<div class="pdmmCal"><b>'+calP.toFixed(1)+'</b><span class="pdmmStars">'+st(calP)+'</span><small>'+L.length+' calificación'+(L.length===1?'':'es')+'</small></div>'
-      +[5,4,3,2,1].map(n=>{const c=L.filter(x=>Math.round(x.estrellas_motorizado)===n).length;return '<div class="pdmmDist"><span>'+n+'★</span><i><s style="width:'+Math.round(c*100/L.length)+'%"></s></i><b>'+c+'</b></div>'}).join('')
-      +'<div class="pdmmLbl">Comentarios</div>'+(L.filter(c=>c.comentario).slice(0,25).map(c=>'<div class="pdmmRow"><span><b class="pdmmStars">'+st(c.estrellas_motorizado)+'</b><small>'+E(c.comentario)+' · '+E(fH(c.creado_en))+'</small></span></div>').join('')||'<p class="pdmmMut">Sin comentarios todavía.</p>');
-    tarjeta();
-  }
+  
 
   /* ---------- 6. Historial ---------- */
   async function historial(){
@@ -171,8 +160,8 @@
 
   let n=0;
   setInterval(()=>{if(!ME()||!D())return;n++;try{tarjeta()}catch(e){}try{botonLlegada()}catch(e){}
-    if(n%20===5)cerca().catch(()=>{});if(n%60===10)try{cierreCaja()}catch(e){}if(n===4||n%900===0)leerCal().then(tarjeta).catch(()=>{});
+    if(n%20===5)cerca().catch(()=>{});if(n%60===10)try{cierreCaja()}catch(e){}if(n===4)try{tarjeta()}catch(e){}
     if(n%30===15){const m=ME();D().from('motorizados').select('en_descanso,en_descanso_desde').eq('id',m.id).maybeSingle().then(r=>{if(r&&r.data){m.en_descanso=!!r.data.en_descanso;m.en_descanso_desde=r.data.en_descanso_desde}}).catch(()=>{})}
   },1000);
-  window.pdMotoMej={ruta,rendimiento,calificaciones,historial,descanso};
+  window.pdMotoMej={ruta,rendimiento,historial,descanso};
 })();
