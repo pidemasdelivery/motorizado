@@ -290,7 +290,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
   function pedidos(){
     const nv=nuevos(),cu=curso(),ho=hoyEnt();const lista={nuevos:nv,curso:cu,hoy:ho}[seg];
     let h=`<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['nuevos','Nuevos',nv.length],['curso','En curso',cu.length],['hoy','Entregados',entTodos().length]].map(x=>`<button type="button" data-s="${x[0]}" class="${seg===x[0]?'on':''}">${x[1]} · ${x[2]}</button>`).join('')}</div>`;
-    {const bq=(a,ic,t)=>`<button type="button" class="b" style="height:46px;font-size:15px" data-a="${a}">${ic}${t}</button>`;h+=`<div class="btns b2">${bq('p:historial',IC.clock,'Historial')+bq('p:calificaciones',IC.star,'Calificaciones')}</div>`}
+    {const bq=(a,ic,t)=>`<button type="button" class="b" style="height:46px;font-size:15px" data-a="${a}">${ic}${t}</button>`;h+=`<div class="btns">${bq('p:historial',IC.clock,'Historial')}</div>`}
     const ET=seg==='hoy'?entTodos():null;
     h+=ET?(ET.length?entLista(ET):`<div class="vac">Todavía no tienes pedidos entregados.</div>`):lista.length?lista.map(o=>tarjeta(o,seg==='nuevos')).join(''):`<div class="vac">${seg==='nuevos'?'No tienes pedidos nuevos.':seg==='curso'?'No tienes pedidos en curso.':'Aún no entregas pedidos hoy.'}</div>`;
     if(seg==='nuevos'&&nv.length)h+=U.note('Ábrelo para aceptarlo o rechazarlo.');

@@ -39,7 +39,7 @@
     if(c.previousElementSibling!==home)home.after(c);
     const des=!!m.en_descanso,act=OR().filter(o=>ACTIVOS.includes(est(o))).length;
     const hd='<button type="button" data-mm="descanso" class="pdmmDes '+(des?'on':'')+'"><i></i><span><b>'+(des?'Estás en descanso':'Disponible para pedidos')+'</b><small>'+(des?'Toca para volver a estar disponible':'Toca si vas a almorzar o descansar')+'</small></span></button>';
-    const h='<div class="pdmmGrid"><button type="button" data-mm="ruta"><b>Ruta del día</b><small>'+(act?act+' pedido'+(act===1?'':'s')+' en curso':'Sin pedidos en curso')+'</small></button><button type="button" data-mm="rendimiento"><b>Mi rendimiento</b><small>Entregas, tiempos y meta</small></button><button type="button" data-mm="calificaciones"><b>Mis calificaciones</b><small>'+(calN?'★ '+calP.toFixed(1)+' · '+calN+' opinión'+(calN===1?'':'es'):'Lo que dicen los clientes')+'</small></button><button type="button" data-mm="historial"><b>Historial</b><small>Buscar entregas pasadas</small></button></div>';
+    const h='<div class="pdmmGrid"><button type="button" data-mm="ruta"><b>Ruta del día</b><small>'+(act?act+' pedido'+(act===1?'':'s')+' en curso':'Sin pedidos en curso')+'</small></button><button type="button" data-mm="rendimiento"><b>Mi rendimiento</b><small>Entregas, tiempos y meta</small></button><button type="button" data-mm="historial"><b>Historial</b><small>Buscar entregas pasadas</small></button></div>';
     if(c.__h!==h){c.__h=h;c.innerHTML=h}
     let d=$('pdmmDesTop');
     if(!d){d=document.createElement('section');d.id='pdmmDesTop';d.addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(!b)return;descanso()})}
