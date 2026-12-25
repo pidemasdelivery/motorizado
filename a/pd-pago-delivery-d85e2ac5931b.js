@@ -52,6 +52,13 @@
         :'El motorizado cobra '+M(tot)+' con el Yape del negocio. Tú cobras '+M(mon)+' de delivery al negocio.';
       else r.accion=moto?'No cobras nada al cliente: ya pagó todo. El delivery lo cobra Pidemás al negocio.'
         :'El motorizado no cobra nada: el cliente ya pagó todo. Tú cobras '+M(mon)+' de delivery al negocio.';
+    }else if(met==='yape'&&!pa&&!cobrado&&o.negocio_id&&!/(recojo|compra|encomienda)/i.test(String(o.tipo_servicio||''))&&!/^(pidemas|pagado|moto)$/.test(low(o.cobra))){
+      /* pedido de tienda con Yape al negocio: el negocio coordina con el cliente y confirma; mientras tanto no se cobra */
+      r={tipo:'coordinando',quien:'El cliente',forma:'Yape al negocio',cobra:'Por confirmar'};
+      r.estado={t:moto?'Espera: el negocio está coordinando el pago con el cliente.':'El negocio está coordinando el pago con el cliente.',k:''};
+      r.accion=moto?'No cobres todavía. Te avisamos cuando el negocio confirme si el cliente ya le pagó o si cobras con su Yape.'
+        :'Cuando el negocio confirme, el motorizado sabrá si cobra con el Yape del negocio o si el cliente ya pagó.';
+      r.ver=true;
     }else{
       const sd=pa==='solo_delivery';
       r={tipo:sd?'solo_delivery':'cliente',quien:'El cliente',forma:metTxt+' al motorizado',cobra:'Motorizado'};

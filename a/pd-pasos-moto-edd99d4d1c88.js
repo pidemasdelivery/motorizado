@@ -15,6 +15,7 @@
   const prepago=o=>o.pago_acordado==='pagado'||(o.pago_confirmado===true&&!(Number(o.monto_recibido)>0));
   const hayCobro=o=>!['pidemas','pagado'].includes(String(o.cobra||''))&&!prepago(o)&&aCobrar(o)>0;
   const yape=o=>String(o.metodo_pago||'').toLowerCase()==='yape';
+  const coordN=o=>yape(o)&&!o.pago_acordado&&o.pago_confirmado!==true&&!!o.negocio_id&&!/(recojo|compra|encomienda)/i.test(String(o.tipo_servicio||''))&&!['pidemas','pagado','moto'].includes(String(o.cobra||''));
   const efectivo=o=>!yape(o)&&String(o.metodo_pago||'').toLowerCase()!=='plim';
   const draft=id=>{const d=window.__pidemasCashDrafts||{};return d[String(id)]||''};
   const setDraft=(id,v)=>{(window.__pidemasCashDrafts=window.__pidemasCashDrafts||{})[String(id)]=v};
@@ -127,7 +128,8 @@
       const qn=yape(o)&&typeof window.pdQrDePedido==='function'?window.pdQrDePedido(o.id):null;
       s.sum='Cobrado '+M(o.monto_recibido>0&&efectivo(o)?Math.min(o.monto_recibido,monto):monto)+' · '+(yape(o)?(qn&&qn.negocio?'Yape del negocio':'Yape'):'Efectivo');
       let h=`<div class="amt"><div class="k">${sd?'Cobro solo del delivery':'Cobro al cliente'}</div><div class="n">${M(monto)}</div></div>`+`<div class="li"><span>Forma de pago</span><b>${yape(o)?'Yape':'Efectivo'}</b></div>`+(o.pago_confirmado!==true&&!yape(o)&&window.PdYapeP&&PdYapeP.despuesHtml?PdYapeP.despuesHtml(o):'');
-      if(yape(o)){
+      if(coordN(o)){h+=U.st('Espera: el negocio está coordinando el pago con el cliente. No cobres todavía; te avisamos cuando confirme.');}
+      else if(yape(o)){
         h+=`<button type="button" class="qr" data-act="qr"><span class="im"${qn&&qn.url?` style="background-image:url('${E(qn.url)}')"`:''}>${qn&&qn.url?'':'QR'}</span><span class="t"><span class="k">${qn&&qn.negocio?'Yape del negocio':'Yape de Pidemás'}</span><span class="a">${E(qn&&qn.titular||qn&&qn.nombre||'')}</span><span class="b2">${E(qn&&qn.numero||'')}</span><span class="c">Toca para agrandar</span></span></button>`;
         const ye=o.yape_negocio_estado||'';
         if(qn&&qn.negocio)h+=ye==='esperando'?U.st('Esperando que el negocio confirme si le llegó el Yape…'):ye==='llego'?U.st('El negocio confirmó el Yape','ok'):ye==='no_llego'?U.st('Al negocio no le llegó el Yape. Pide al cliente que revise y vuelve a deslizar.','mal'):'';
@@ -168,7 +170,8 @@
     else if(e===2)m.cta={label:'Llegué donde el cliente',run:()=>correr('markInDelivery',id)};
     else if(e===3){
       const qn=yape(o)&&typeof window.pdQrDePedido==='function'?window.pdQrDePedido(o.id):null;
-      if(qn&&qn.negocio&&o.yape_negocio_estado==='esperando')m.cta={label:'Esperando al negocio…',off:true,hint:'Te avisamos apenas confirme si le llegó el Yape'};
+      if(coordN(o))m.cta={label:'Esperando al negocio…',off:true,hint:'El negocio está coordinando el pago con el cliente'};
+      else if(qn&&qn.negocio&&o.yape_negocio_estado==='esperando')m.cta={label:'Esperando al negocio…',off:true,hint:'Te avisamos apenas confirme si le llegó el Yape'};
       else m.cta={label:'Ya cobré '+M(aCobrar(o)),busy:'Registrando cobro…',run:async()=>{
         if(efectivo(o)){const v=Number(String(draft(id)).replace(',','.'));if(!(v>0)){error='Escribe con cuánto te paga el cliente.';return}}
         if(String(o.pago_despues_estado||'')==='pendiente'){error='Espera que Pidemás responda el cambio de forma de pago.';return}

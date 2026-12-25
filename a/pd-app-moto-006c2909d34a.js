@@ -241,7 +241,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
     if(s==='entregado')return ['Entregado',5];return ['En curso',0]}
   /* Monto real que paga el cliente: en encomiendas se suma lo pagado en la agencia, aparte del delivery */
   function montoCliM(o){let ag=0;if(/encomienda/i.test(String(o&&o.tipo_servicio||''))){const L=Array.isArray(o.agencias_proceso)?o.agencias_proceso:[];ag=L.reduce((a,y)=>a+(y&&y.pago_en?Number(y.pago_monto)||0:0),0)||Number(o.monto_pagado_agencia)||0}return Math.round(((Number(o&&o.total)||0)+ag+(Number(o&&o.cobro_pedido)||0)+(Number(o&&o.compras_total)||0))*100)/100}
-  const pagoTxt=o=>{const pm=String(o.pago_servicio_momento||'').toLowerCase();if(o.cobra==='pidemas')return 'Cobra Pidemás';if(o.cobra==='pagado')return 'Pagado';if(pm==='pagado'||/Servicio marcado como PAGADO/i.test(String(o.observaciones||'')))return 'Pagado';if(pm==='al_final')return 'Al final';const m=String(o.metodo_pago||'').toLowerCase();return /yape/.test(m)?'Yape':/plin/.test(m)?'Plin':/transfer/.test(m)?'Transferencia':'Efectivo'};
+  const pagoTxt=o=>{const pm=String(o.pago_servicio_momento||'').toLowerCase();if(o.cobra==='pidemas')return 'Cobra Pidemás';if(o.cobra==='qr'&&!o.pago_acordado&&o.pago_confirmado!==true)return 'Por confirmar';if(o.cobra==='pagado')return 'Pagado';if(pm==='pagado'||/Servicio marcado como PAGADO/i.test(String(o.observaciones||'')))return 'Pagado';if(pm==='al_final')return 'Al final';const m=String(o.metodo_pago||'').toLowerCase();return /yape/.test(m)?'Yape':/plin/.test(m)?'Plin':/transfer/.test(m)?'Transferencia':'Efectivo'};
   function tarjeta(o,dest){
     const [txt,i]=paso(o),n=neg(o),nom=n.nombre||o.nombre_negocio||'';const s=est(o);
     const sv0=svc(o),sv=C_SV[sv0]?sv0:'Negocio';
