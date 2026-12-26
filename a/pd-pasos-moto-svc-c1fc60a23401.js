@@ -642,10 +642,13 @@
       else if(cobraDe(o)==='pagado')s.body+=U.st('Ya pagado · no cobres el servicio','ok');
       else if(e>=1&&cobroRecPend(o))s.body+=bloqueCobroRec(o);
       else if(alRecoger(o)&&o.pago_confirmado===true)s.body+=amtCard('Cobrado al recoger',Number(o.total)||0,'✓ '+(yape(o)?'Yape':'Efectivo'),true);
-      else if(alRecoger(o)&&Number(o.total)>0&&e<1)s.body+=amtCard('Cobra al recoger',Number(o.total)||0,yape(o)?'Yape':'Efectivo')+U.note('Lo cobras a quien envía cuando recojas.');
+      else if(alRecoger(o)&&Number(o.total)>0&&e<1)s.body+=amtCard('Cobro del delivery',Number(o.total)||0,'Al recoger · '+(yape(o)?'Yape':'Efectivo'))+U.note('Lo cobras a quien envía cuando recojas.');
       else if(t==='enc'&&momento(o)==='pagado')s.body+=U.st('Ya pagado · no cobres nada','ok');
       else if(t==='enc'&&momento(o)==='al_final')s.body+=U.note('No cobres ahora: el cliente paga después de recibir la guía y la clave.');
       else if(t!=='enc'&&alFinal(o))s.body+=U.st('No cobras: el cliente le paga al final a Pidemás','ok');
+      /* qué se cobra al entregar, cada cobro por separado: delivery y pedido */
+      if(t==='recojo'&&!hayCmp){if(!cobraPd(o)&&cobraDe(o)!=='pagado'&&delEnt(o)&&o.pago_confirmado!==true)s.body+=amtCard('Cobro del delivery',aCobrarD(o),'Al entregar · '+(yape(o)?'Yape':'Efectivo'));
+        if(cPed(o)>0&&!cPedOk(o))s.body+=amtCard('Cobro del pedido',cPed(o),'Al entregar · aparte del delivery')}
       if(e===0){/* pedido nuevo: cada paso se puede abrir para ver sus datos antes de aceptar */
         s.body+=''}else if(e===1)s.body+=rapidos(o,'rem',1);}
 
