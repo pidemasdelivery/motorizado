@@ -583,8 +583,8 @@
       }else{
         s.sum=remN+(o.direccion_recojo?' · '+o.direccion_recojo:'');
         const vrM=/(?:Varios recojos|Varias encomiendas):\s*([^|]+)/i.exec(String(o.observaciones||''));
-        let h=(vrM?U.note('<b>'+E(vrM[1].trim())+'</b>. Cada '+(t==='enc'?'encomienda':'recojo')+' es un pedido aparte.'):'')+'<div class="sum"><div class="lbl">Recojo</div>'+U.who(remN,(t==='enc'?'Quien envía':'Recojo aquí')+' · pedido '+E(U.ref(id))+(o.recojo_a_nombre?`<div style="margin-top:2px">A nombre de <b style="color:#1F1A17">${E(o.recojo_a_nombre)}</b></div>`:''),'',true)+(t==='recojo'&&o.que_se_lleva?itCard('Se recoge',o.que_se_lleva):'')+U.addr(o.direccion_recojo,o.referencia_recojo)+
-          U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,link(x.ubicacionRecojo||o.ubicacion_recojo||o.link_recojo)),remT,'Hola, soy el motorizado de Pidemás por el pedido '+U.ref(id)+'.')+'</div>';
+        let h=(vrM?U.note('<b>'+E(vrM[1].trim())+'</b>. Cada '+(t==='enc'?'encomienda':'recojo')+' es un pedido aparte.'):'')+'<div class="sum"><div class="lbl">Recojo</div>'+U.who(remN,(t==='enc'?'Quien envía':'Recojo aquí')+' · pedido '+E(U.ref(id))+(o.recojo_a_nombre?`<div style="margin-top:2px">A nombre de <b style="color:#1F1A17">${E(o.recojo_a_nombre)}</b></div>`:''),'',true)+U.addr(o.direccion_recojo,o.referencia_recojo)+
+          U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,link(x.ubicacionRecojo||o.ubicacion_recojo||o.link_recojo)),remT,'Hola, soy el motorizado de Pidemás por el pedido '+U.ref(id)+'.')+'</div>'+(t==='recojo'&&o.que_se_lleva?itCard('Se recoge',o.que_se_lleva):'');
         if(PR.length){
           /* varios puntos de recojo: como con las agencias, el motorizado elige a cuál va primero */
           const tot=PR.length+1,exS=PR.reduce((a,x)=>a+(Number(x.costo_delivery)||0),0),exOk=PR.every(x=>x.costo_delivery!=null&&x.costo_delivery!=='');
