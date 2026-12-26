@@ -577,7 +577,7 @@
       }else{
         s.sum=remN+(o.direccion_recojo?' · '+o.direccion_recojo:'');
         const vrM=/(?:Varios recojos|Varias encomiendas):\s*([^|]+)/i.exec(String(o.observaciones||''));
-        let h=(vrM?U.note('<b>'+E(vrM[1].trim())+'</b>. Cada '+(t==='enc'?'encomienda':'recojo')+' es un pedido aparte.'):'')+'<div class="sum"><div class="lbl">Recojo</div>'+U.who(remN,(t==='enc'?'Quien envía':'Recojo aquí')+' · pedido '+E(U.ref(id))+(o.recojo_a_nombre?`<div style="margin-top:2px">A nombre de <b style="color:#1F1A17">${E(o.recojo_a_nombre)}</b></div>`:''),'',true)+(t==='recojo'&&o.que_se_lleva?`<div class="li"><span>Se recoge</span><b style="text-align:right">${E(o.que_se_lleva)}</b></div>`:'')+U.addr(o.direccion_recojo,o.referencia_recojo)+
+        let h=(vrM?U.note('<b>'+E(vrM[1].trim())+'</b>. Cada '+(t==='enc'?'encomienda':'recojo')+' es un pedido aparte.'):'')+'<div class="sum"><div class="lbl">Recojo</div>'+U.who(remN,(t==='enc'?'Quien envía':'Recojo aquí')+' · pedido '+E(U.ref(id))+(o.recojo_a_nombre?`<div style="margin-top:2px">A nombre de <b style="color:#1F1A17">${E(o.recojo_a_nombre)}</b></div>`:''),'',true)+(t==='recojo'&&o.que_se_lleva?`<div class="lbl" style="margin-top:4px">Se recoge</div><div style="font-size:15px;line-height:1.55;white-space:pre-line;color:#1F1A17;font-weight:600;overflow-wrap:anywhere">${E(o.que_se_lleva)}</div>`:'')+U.addr(o.direccion_recojo,o.referencia_recojo)+
           U.contact(U.maps(o.latitud_recojo,o.longitud_recojo,o.direccion_recojo,link(x.ubicacionRecojo||o.ubicacion_recojo||o.link_recojo)),remT,'Hola, soy el motorizado de Pidemás por el pedido '+U.ref(id)+'.')+'</div>';
         if(PR.length){
           /* varios puntos de recojo: como con las agencias, el motorizado elige a cuál va primero */
@@ -592,7 +592,7 @@
           L.forEach(q=>{const ok=!!q.recogido_en,aqui=e===1&&!ok&&d.ptAct===q.n,nom=q.nombre||'Punto '+q.n;
             const msgW='Hola'+(q.nombre?' '+String(q.nombre).split(' ')[0]:'')+', soy el motorizado de Pidemás. Voy a recoger el pedido '+U.ref(id)+'.';
             h+=`<div class="sum" style="gap:10px${aqui?';border-color:#C4410C':''}"><div class="lbl"${aqui?' style="color:#9A330A"':''}>${aqui?'Estás en este punto · ':''}Punto ${q.n} de ${tot}${ok&&q.recogido_en!=='ok'?' · recogido '+E(U.hora(q.recogido_en)):''}</div>`+
-              U.who(nom,'Recojo aquí'+(q.n===1?' · pedido '+E(U.ref(id)):'')+(q.que?' · '+E(q.que):''),'',true)+U.addr(q.direccion,q.referencia)+
+              U.who(nom,'Recojo aquí'+(q.n===1?' · pedido '+E(U.ref(id)):''),'',true)+(q.que?`<div class="lbl" style="margin-top:4px">Se recoge</div><div style="font-size:15px;line-height:1.55;white-space:pre-line;color:#1F1A17;font-weight:600;overflow-wrap:anywhere">${E(q.que)}</div>`:'')+U.addr(q.direccion,q.referencia)+
               U.contact(q.mapa,q.telefono,msgW)+
               (q.a_nombre?`<div class="li"><span>Pedido a nombre de</span><b>${E(q.a_nombre)}</b></div>`:'')+
               (false&&q.costo_delivery!=null&&q.costo_delivery!==''?`<div class="li"><span>Delivery de este punto</span><b>${E(U.money(q.costo_delivery))}</b></div>`:'')+
@@ -703,7 +703,7 @@
       {const s=S(2);s.locked=t==='compra'?'Se muestra al terminar la compra':'Se muestra al recoger';s.sum=recN+(o.direccion_entrega?' · '+o.direccion_entrega:'');
         const mapa=U.maps(o.latitud_entrega,o.longitud_entrega,o.direccion_entrega,link(o.ubicacion_entrega||x.ubicacionEntrega)||(cp&&cp.ubi));
         s.body=msg+'<div class="sum"><div class="lbl">Entrega</div>'+U.who(recN,(t==='compra'?(o.nombre_receptor?'Recibe la compra (no es quien la pidió)':'Cliente'):(/Pide el servicio:\s*Quien recibe/i.test(String(o.observaciones||''))?'Quien recibe · pidió el servicio':'Quien recibe'))+' · entrega aquí','',true)+U.addr(o.direccion_entrega,o.referencia_entrega)+U.contact(mapa,recT,'')+'</div>'+
-          (t==='recojo'&&o.que_se_lleva?`<div class="li"><span>Se lleva</span><b style="text-align:right">${E(o.que_se_lleva)}</b></div>`:'')+
+          (t==='recojo'&&o.que_se_lleva?`<div class="lbl" style="margin-top:4px">Se lleva</div><div style="font-size:15px;line-height:1.55;white-space:pre-line;color:#1F1A17;font-weight:600;overflow-wrap:anywhere">${E(o.que_se_lleva)}</div>`:'')+
           (t==='compra'&&o.nombre_receptor&&o.nombre_receptor!==o.nombre_cliente?`<div class="sum"><div class="lbl">Quien compra</div>`+U.who(remN,'Pidió la compra','',true)+U.contact(null,remT,'Hola, soy el motorizado de Pidemás por tu compra '+U.ref(id)+'.')+`</div>`:'')+
           rapidos(o,'rec',2)+entregasExtra(o,e);}
       /* 3 · Cobrar */
