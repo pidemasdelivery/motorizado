@@ -526,7 +526,7 @@
     if(efectivo(o)&&!draft(o.id)&&pagaCon(o)>0&&!sinMonto(o))setDraft(o.id,String(pagaCon(o)));
     const msg=(info?U.st(E(info),'ok'):'');
     /* recojo y entrega con varios puntos de recojo (el punto 1 es quien envía) */
-    const PR=(t==='recojo'||t==='compra')&&Array.isArray(o.puntos_recojo)?o.puntos_recojo.filter(Boolean):[],prFalta=PR.filter(x=>!x.recogido_en).length;
+    const PR=(t==='recojo'||t==='compra'||t==='enc')&&Array.isArray(o.puntos_recojo)?o.puntos_recojo.filter(Boolean):[],prFalta=PR.filter(x=>!x.recogido_en).length;
 
     /* 1 · Recoger / comprar */
     {const s=S(1);let hc='';
