@@ -68,7 +68,7 @@
     t=t.replace(/__PIDEMAS_[A-Z_]+__\s*\{[^{}]*\}/g,' ').replace(/\[COMPROBANTE_YAPE:[^\]]*\]/gi,' ').replace(/https?:\/\/\S+/g,' ');
     t=t.replace(/CAMBIO DE PAGO:[^|]*/gi,' ');
     t=t.replace(/(?:Servicio marcado como PAGADO|Pago en efectivo|Pago por Yape|Paga quien (?:envía|recibe)|El cliente paga al final)[^|]*/gi,' ');
-    t=t.replace(/(?:Pide el servicio|Varios recojos|Ubicación(?: de recojo| de entrega| del cliente)?|Referencia de recojo|Pedido a nombre de|Qué se lleva|Entregar a|Compra solicitada|Monto de la compra|Comprobante|DNI\/RUC|Nombre comprobante|Razón social|Dirección fiscal|Lugar de compra|Tipo de encomienda|DNI de quien (?:envía|recibe)|¿De dónde desea la compra\?|¿Qué desea que compremos\?)\s*:[^|]*?(?=\s+(?:Pide el servicio|Ubicación|Referencia de recojo|Pedido a nombre|Qué se lleva|Entregar a|Compra solicitada|Monto de la compra|Comprobante|DNI|Nombre comprobante|Razón social|Dirección fiscal|Lugar de compra|Tipo de encomienda|CAMBIO DE PAGO)\b|\s*\||$)/gi,' ');
+    t=t.replace(/(?:Pide el servicio|Varios recojos|Varias compras|Ubicación(?: de recojo| de entrega| del cliente)?|Referencia de recojo|Pedido a nombre de|Qué se lleva|Entregar a|Compra solicitada|Monto de la compra|Comprobante|DNI\/RUC|Nombre comprobante|Razón social|Dirección fiscal|Lugar de compra|Tipo de encomienda|DNI de quien (?:envía|recibe)|¿De dónde desea la compra\?|¿Qué desea que compremos\?)\s*:[^|]*?(?=\s+(?:Pide el servicio|Ubicación|Referencia de recojo|Pedido a nombre|Qué se lleva|Entregar a|Compra solicitada|Monto de la compra|Comprobante|DNI|Nombre comprobante|Razón social|Dirección fiscal|Lugar de compra|Tipo de encomienda|CAMBIO DE PAGO)\b|\s*\||$)/gi,' ');
     t=t.replace(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+){2,}\b/g,' ');
     const SIS=/^(Creado por Pidem[aá]s|Editado por Pidem[aá]s|Pedido desde la web|Distancia:|Paga a Pidem[aá]s|El cliente le paga la compra|El cliente paga la compra y el delivery|El cliente paga el servicio)/i;/* líneas del sistema que ya se ven en el pedido */
     const L=t.split(/\||·/).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x&&!SIS.test(x));return (window.pdNotas?pdNotas(L):L).join(' · ');
@@ -572,6 +572,7 @@
           if(Number(o.subtotal)>0){}
           else if(cPagada(o)&&lugaresCompra(o).every(q=>q.hecho))h+=U.st('Compra ya pagada · recogida. Al entregar cobras solo el delivery ('+M(sv)+')','ok');
           else{const sum=sumaLugares(o);if(sum!=null)h+=`<div class="note" data-gt>${U.I.info}<span>Gastaste <b>${M(sum)}</b> en total. Sale de tu caja y se suma al cobro: cobrarás <b>${M(sum+sv)}</b> (servicio ${M(sv)}).</span></div>`}}
+        {const vcM=/Varias compras:\s*([^|]+)/i.exec(String(o.observaciones||''));if(vcM)h=U.note('<b>'+E(vcM[1].trim())+'</b>. Cada compra es un pedido aparte con su propia entrega.')+h}
         s.body=msg+avisoVuelto(o,aCobrar(o),sinMonto(o))+h;
       }else{
         s.sum=remN+(o.direccion_recojo?' · '+o.direccion_recojo:'');
