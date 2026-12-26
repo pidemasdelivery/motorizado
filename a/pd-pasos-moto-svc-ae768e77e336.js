@@ -61,8 +61,9 @@
   const IT_Q=/^(\d+(?:[.,/]\d+)?(?:\s*(?:kg|kilos?|kilogramos?|g|gr|gramos?|l|lt|litros?|ml|unid\.?|unidades?|und\.?|docenas?|paquetes?|bolsas?|cajas?|sobres?|latas?|botellas?|six ?packs?|porciones?|platos?|cuartos?|medios?))?)\s*(?:x|×|-|:)?\s+(.+)$/i;
   function itLineas(t){t=String(t||'').trim();if(!t)return [];let L=t.split(/\r?\n/).map(x=>x.replace(/^[\s•·\-*]+/,'').trim()).filter(Boolean);
     if(L.length===1&&/,/.test(L[0])){const p=L[0].split(/\s*[,;]\s*(?=\d)/).map(x=>x.trim()).filter(Boolean);if(p.length>1)L=p}return L}
-  function itCard(lbl,t){const L=itLineas(t);if(!L.length)return '';
-    return `<div class="sum" style="gap:8px"><div class="lbl">${lbl}</div>`+L.map(x=>{const m=x.match(IT_Q);return `<div style="display:flex;gap:12px;align-items:baseline;font-size:15.5px;line-height:1.45;color:#1F1A17"><b style="flex:0 0 auto;min-width:44px;color:#C4410C;font-weight:800">${m?E(m[1]):'•'}</b><span style="flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere">${E(m?m[2]:x)}</span></div>`}).join('')+`</div>`}
+  function itRows(t){const L=itLineas(t);if(!L.length)return '';const Q=L.map(x=>x.match(IT_Q)),hayQ=Q.some(Boolean);
+    return L.map((x,i)=>{const m=Q[i];return `<div style="display:flex;gap:12px;align-items:baseline;font-size:15.5px;line-height:1.45;color:#1F1A17"><b style="flex:0 0 auto;${hayQ?'min-width:44px;':''}color:#C4410C;font-weight:800">${m?E(m[1]):'•'}</b><span style="flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere">${E(m?m[2]:x)}</span></div>`}).join('')}
+  function itCard(lbl,t){const r=itRows(t);if(!r)return '';return `<div class="sum" style="gap:8px"><div class="lbl">${lbl}</div>`+r+`</div>`}
   const link=v=>{const t=String(v||'').trim();if(!t)return '';return /^https?:\/\//i.test(t)?t:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t)};
   const arr=v=>{if(Array.isArray(v))return v;try{const p=JSON.parse(v||'[]');return Array.isArray(p)?p:[]}catch(e){return []}};
   let abierto=null,error='',info='';
@@ -552,11 +553,11 @@
         const curL=lugarActual(o);
         LC.forEach(q=>{const z=(d.cl=d.cl||{})[q.n]||(d.cl[q.n]={}),nom=q.nombre||'Lugar '+q.n,abierto=e===1&&!reg&&curL&&curL.n===q.n,sigue=e===1&&!reg&&!q.hecho&&!abierto;
           h+=`<div class="sum" style="gap:10px${abierto&&tot>1?';border-color:#C4410C':''}"><div class="lbl"${abierto&&tot>1?' style="color:#9A330A"':''}>${abierto&&tot>1?'Estás en este lugar · ':sigue?'Siguiente · ':''}${tot>1?'Lugar '+q.n+' de '+tot:'Lugar de compra'}${q.hecho&&q.hecho!=='ok'?' · comprado '+E(U.hora(q.hecho)):''}</div>`+U.who(nom,'Compra aquí'+(q.n===1?' · pedido '+E(U.ref(id)):''),'')+
-            (q.hecho?'':irA(q.mapa,tot>1?'Ir al lugar '+q.n:'Ir al lugar de compra'))+
+            U.contact(q.mapa,o.telefono_cliente||o.telefono_remitente||'','Hola, soy el motorizado de Pidemás. Estoy en '+nom+' por tu compra '+U.ref(id)+'.')+
             (false&&dlOk?`<div class="li"><span>Delivery de este lugar</span><b>${M(q.n===1?Math.max(0,Math.round((servicio(o)-PR.reduce((a,x)=>a+(Number(x.costo_delivery)||0),0))*100)/100):Number(q.costo_delivery))}</b></div>`:'')+
             (q.n===1&&Number(o.compra_adelanto)>0&&!q.hecho?`<div style="background:#FFF4EC;border:1.5px solid #F1C9B2;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px"><div class="li" style="margin:0"><span>Pidemás te dio para esta compra</span><b style="color:#C4410C">${M(Number(o.compra_adelanto))}</b></div><div class="li" style="margin:0"><span>Por cobrar al cliente</span><b>${M(Number(o.compra_adelanto))} + delivery ${M(servicio(o))} = ${M(Number(o.compra_adelanto)+servicio(o))}</b></div><span style="font-size:13px;color:#6B5E55">Si la compra cuesta otro monto, escribe el real al comprar.</span></div>`:'')+
             (cPagada(o)&&!q.hecho?`<div style="background:#E9F6EE;border:1.5px solid #CFEBDA;border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.45;color:#0F5E2E"><b>La compra ya está pagada.</b> Al cliente <b>no</b> le cobras la compra, solo el delivery. Si pagaste algo en la tienda (con tu caja o con lo que te dio Pidemás), escribe el monto; si ya estaba pagada, deja 0.</div>`:'')+
-            (q.mc>0&&!q.hecho?`<div class="li" style="margin:0"><span>Monto de la compra (aprox.)</span><b>${M(q.mc)}</b></div>`:'')+itCard('Qué comprar',q.que)+(q.n===1?fotosC(o):'')+(q.obs?`<div class="lbl" style="margin-top:4px">Observaciones</div>`+qComp(q.obs):'');
+            (q.mc>0&&!q.hecho?`<div class="li" style="margin:0"><span>Monto de la compra (aprox.)</span><b>${M(q.mc)}</b></div>`:'')+(q.n===1?fotosC(o):'')+(q.obs?`<div class="lbl" style="margin-top:4px">Observaciones</div>`+qComp(q.obs):'');
           if(q.hecho&&q.monto!=null&&!abierto){const li=(k,v,c)=>`<div class="li"><span>${k}</span><b style="text-align:right${c?';color:'+c:''}">${v}</b></div>`;
             h+=`<div style="display:flex;gap:12px;align-items:center">`+(q.foto?`<a href="${E(q.foto)}" target="_blank" rel="noopener" style="flex:0 0 84px"><img src="${E(q.foto)}" alt="Boleta del lugar ${q.n}" style="width:84px;height:84px;object-fit:cover;border-radius:12px;display:block"></a>`:'')+
               `<div style="flex:1;min-width:0;display:flex;flex-direction:column">`+(lugaresCompra(o).length>1?li('Gastado aquí',M(q.monto)):'')+li('Boleta',q.foto?'Guardada ✓':'Sin boleta',q.foto?'#15803D':'')+`</div></div>`+(e===1&&!reg&&!(curL&&curL.edit)?`<button type="button" class="b" data-act="gedit${q.n}">Me equivoqué · cambiar monto o boleta</button>`:'')}
@@ -566,16 +567,17 @@
               waComprobante(['*BOLETA DE COMPRA*','','Pedido: *#'+String(o.id).slice(0,8).toUpperCase()+'*','Lugar: '+(q.nombre||'Lugar '+q.n),...(z.monto?['Monto: *S/ '+z.monto+'*']:[]),'','Adjunto la foto de la boleta.'].join('\n'))+
               (z.edit?`<button type="button" class="b" data-act="gcan${q.n}">Cancelar el cambio</button>`:'')}
           h+=`</div>`});
-        h+=(cp.comp||cp.doc?`<div class="sum"><div class="lbl">Comprobante</div>${cp.comp?`<div class="li"><span>Tipo</span><b>${E(cap1(cp.comp))}</b></div>`:''}${cp.doc?`<div class="li"><span>${/factura/i.test(cp.comp||'')?'RUC':'DNI'}</span><b>${E(cp.doc)}</b></div>`:''}${cp.cnom?`<div class="li"><span>Nombre</span><b>${E(cp.cnom)}</b></div>`:''}${cp.craz?`<div class="li"><span>Razón social</span><b>${E(cp.craz)}</b></div>`:''}${cp.cdir?`<div class="li"><span>Dirección fiscal</span><b>${E(cp.cdir)}</b></div>`:''}</div>`:'');
-        if(e>=1&&Number(o.subtotal)>0){/* resumen claro de la compra: cuánto, con qué dinero, total y quién cobra */
-          const sv=servicio(o),g=Number(o.subtotal)||0,ad=Number(o.compra_adelanto)||0,cp2=cPagada(o),pd=cobraPd(o),pg=cobraDe(o)==='pagado';
-          const li=(k,v,st2)=>`<div class="li"><span>${k}</span><b style="text-align:right${st2?';'+st2:''}">${v}</b></div>`;
-          const tot=cp2?sv:g+sv;
-          h+=`<div class="sum"><div class="lbl">Resumen de la compra</div>`+li('Gastado en la compra',M(g))+
-            li('Se pagó con',cp2?'El cliente ya la pagó':ad>0?'Efectivo que te dio Pidemás ('+M(ad)+')':'Tu caja')+
-            li('Delivery',M(sv))+li(cp2?'Total a cobrar (solo delivery)':'Total del pedido',M(tot),'font-size:16px')+
-            li('Lo cobra',pg?'Nadie: ya pagado':pd?'Pidemás':'Tú, al entregar',pd||pg?'color:#15803D':'color:#9A330A')+`</div>`+
-            (!cp2&&ad<=0?U.note(pd||pg?'Los '+M(g)+' salieron de tu caja. Como el pedido lo cobra Pidemás, se descuentan de lo que entregas al cuadrar.':'Los '+M(g)+' salieron de tu caja y los recuperas al cobrar los '+M(tot)+'.'):'')}
+        {/* resumen de la compra en una sola tarjeta: qué comprar, comprobante y lo gastado */
+          const li=(k,v,st2)=>`<div class="li"><span>${k}</span><b style="text-align:right${st2?';'+st2:''}">${v}</b></div>`,sub=t2=>`<div style="font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#9A330A;margin-top:8px">${t2}</div>`;
+          let rb='';LC.forEach(q=>{const r=itRows(q.que);if(r)rb+=sub(LC.length>1?'Qué comprar · '+E(q.nombre||'Lugar '+q.n):'Qué comprar')+r});
+          if(cp.comp||cp.doc)rb+=sub('Comprobante')+(cp.comp?li('Tipo',E(cap1(cp.comp))):'')+(cp.doc?li(/factura/i.test(cp.comp||'')?'RUC':'DNI',E(cp.doc)):'')+(cp.cnom?li('Nombre',E(cp.cnom)):'')+(cp.craz?li('Razón social',E(cp.craz)):'')+(cp.cdir?li('Dirección fiscal',E(cp.cdir)):'');
+          let nota='';
+          if(e>=1&&Number(o.subtotal)>0){const sv=servicio(o),g=Number(o.subtotal)||0,ad=Number(o.compra_adelanto)||0,cp2=cPagada(o),pd=cobraPd(o),pg=cobraDe(o)==='pagado',tot=cp2?sv:g+sv;
+            rb+=sub('Lo gastado')+(LC.length>1?LC.filter(q=>q.monto!=null).map(q=>li(E(q.nombre||'Lugar '+q.n),M(q.monto))).join(''):'')+li('Gastado en la compra',M(g))+
+              li('Se pagó con',cp2?'El cliente ya la pagó':ad>0?'Efectivo que te dio Pidemás ('+M(ad)+')':'Tu caja')+li('Delivery',M(sv))+li(cp2?'Total a cobrar (solo delivery)':'Total del pedido',M(tot),'font-size:16px')+
+              li('Lo cobra',pg?'Nadie: ya pagado':pd?'Pidemás':'Tú, al entregar',pd||pg?'color:#15803D':'color:#9A330A');
+            if(!cp2&&ad<=0)nota=U.note(pd||pg?'Los '+M(g)+' salieron de tu caja. Como el pedido lo cobra Pidemás, se descuentan de lo que entregas al cuadrar.':'Los '+M(g)+' salieron de tu caja y los recuperas al cobrar los '+M(tot)+'.')}
+          if(rb)h+=`<div class="sum" style="gap:6px"><div class="lbl">Resumen de la compra</div>`+rb+`</div>`+nota}
         if(e>=1&&e<9){const sv=servicio(o);
           if(Number(o.subtotal)>0){}
           else if(cPagada(o)&&lugaresCompra(o).every(q=>q.hecho))h+=U.st('Compra ya pagada · recogida. Al entregar cobras solo el delivery ('+M(sv)+')','ok');
