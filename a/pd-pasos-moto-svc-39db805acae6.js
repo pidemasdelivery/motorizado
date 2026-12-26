@@ -458,6 +458,8 @@
     const vu=Math.round((n-tot)*100)/100;return vu>0.004?'<div class="vto"><span>Su vuelto</span><b>'+M(vu)+'</b></div>':'<div class="vto"><span>Paga exacto</span><b>Sin vuelto</b></div>'}
   const qrBtn=o=>{const qn=typeof window.pdQrDePedido==='function'?window.pdQrDePedido(o.id):null;
     return `<button type="button" class="qr" data-act="qr"><span class="im"${qn&&qn.url?` style="background-image:url('${E(qn.url)}')"`:''}>${qn&&qn.url?'':'QR'}</span><span class="t"><span class="k">${qn&&qn.negocio?'Yape del negocio':'Yape de Pidemás'}</span><span class="a">${E(qn&&qn.titular||qn&&qn.nombre||'')}</span><span class="b2">${E(qn&&qn.numero||'')}</span><span class="c">Toca para agrandar</span></span></button>`};
+  /* tarjeta grande de cobro (mismo diseño en recoger y en entregar) */
+  const amtCard=(k,monto,pill,ok)=>`<div class="amt"${ok?' style="background:#E9F6EE;border-color:#BFE3CB"':''}><div class="k"${ok?' style="color:#15803D"':''}>${k}</div><div class="n">${M(monto)}</div>${pill?`<div style="display:inline-flex;align-self:center;margin-top:6px;padding:6px 14px;border-radius:999px;background:#FFFFFF;font-weight:800;font-size:14px;color:${ok?'#15803D':'#1F1A17'}">${pill}</div>`:''}</div>`;
   /* cobro al recoger: mismo diseño que el cobro al entregar (encomienda, recojo y compra se ven igual) */
   function bloqueCobroRec(o){
     const d=dr(o.id),modo=(momento(o)==='recojo_yape'?'yape':'efectivo'),monto=Number(o.total)||0;
@@ -634,7 +636,8 @@
       if(cobraPd(o))s.body+=U.st('No cobras: este pedido lo cobra Pidemás'+(cPed(o)>0?'. Solo cobras el producto contra entrega: '+M(cPed(o)):''),'ok');
       else if(cobraDe(o)==='pagado')s.body+=U.st('Ya pagado · no cobres el servicio','ok');
       else if(e>=1&&cobroRecPend(o))s.body+=bloqueCobroRec(o);
-      else if(alRecoger(o)&&o.pago_confirmado===true)s.body+=U.st('Cobro registrado · '+M(o.total)+' · '+(yape(o)?'Yape':'Efectivo'),'ok');
+      else if(alRecoger(o)&&o.pago_confirmado===true)s.body+=amtCard('Cobrado al recoger',Number(o.total)||0,'✓ '+(yape(o)?'Yape':'Efectivo'),true);
+      else if(alRecoger(o)&&Number(o.total)>0&&e<1)s.body+=amtCard('Cobra al recoger',Number(o.total)||0,yape(o)?'Yape':'Efectivo')+U.note('Lo cobras a quien envía cuando recojas.');
       else if(t==='enc'&&momento(o)==='pagado')s.body+=U.st('Ya pagado · no cobres nada','ok');
       else if(t==='enc'&&momento(o)==='al_final')s.body+=U.note('No cobres ahora: el cliente paga después de recibir la guía y la clave.');
       else if(t!=='enc'&&alFinal(o))s.body+=U.st('No cobras: el cliente le paga al final a Pidemás','ok');
@@ -710,6 +713,7 @@
         const mapa=U.maps(o.latitud_entrega,o.longitud_entrega,o.direccion_entrega,link(o.ubicacion_entrega||x.ubicacionEntrega)||(cp&&cp.ubi));
         s.body=msg+'<div class="sum"><div class="lbl">Entrega</div>'+U.who(recN,(t==='compra'?(o.nombre_receptor?'Recibe la compra (no es quien la pidió)':'Cliente'):(/Pide el servicio:\s*Quien recibe/i.test(String(o.observaciones||''))?'Quien recibe · pidió el servicio':'Quien recibe'))+' · entrega aquí','',true)+U.addr(o.direccion_entrega,o.referencia_entrega)+U.contact(mapa,recT,'')+'</div>'+
           (t==='recojo'&&o.que_se_lleva?itCard('Se lleva',o.que_se_lleva):'')+
+          (cobroEntrega(o)&&aCobrar(o)>0?(cobradoEnt(o)?amtCard('Cobrado al entregar',aCobrar(o),'✓ Cobrado',true):amtCard('Cobra al entregar',aCobrar(o),(delEnt(o)?(yape(o)?'Yape':'Efectivo'):'Producto')+(cPed(o)>0&&delEnt(o)?' · delivery '+M(aCobrarD(o))+' + producto '+M(cPed(o)):''))):(alRecoger(o)||cobraDe(o)==='pagado'||alFinal(o)?U.st('No cobras nada al entregar','ok'):''))+
           (t==='compra'&&o.nombre_receptor&&o.nombre_receptor!==o.nombre_cliente?`<div class="sum"><div class="lbl">Quien compra</div>`+U.who(remN,'Pidió la compra','',true)+U.contact(null,remT,'Hola, soy el motorizado de Pidemás por tu compra '+U.ref(id)+'.')+`</div>`:'')+
           rapidos(o,'rec',2)+entregasExtra(o,e);}
       /* 3 · Cobrar */
