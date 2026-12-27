@@ -98,13 +98,9 @@ button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 .amt{padding:18px 14px;border-radius:16px;background:#FDEBDF;text-align:center}
 .amt .k{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9A330A}
 .amt .n{font-size:44px;font-weight:800;margin-top:4px;letter-spacing:-.02em;line-height:1.1}
-/* tarjetas del pedido: mismo diseño que en el negocio */
-.sum.sum,.amt.amt,.body>div:not([class]):has(>.lbl){padding:14px 16px;border-radius:18px;border:1.5px solid #EBB896;background:#FFFFFF;box-shadow:0 2px 10px rgba(196,65,12,.06)}
-.sum.sum>.lbl,.amt.amt>.k,.body>div:not([class])>.lbl{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9A330A;text-align:left;margin:0 0 6px;padding-bottom:10px;border-bottom:1px solid #F1E4DA}
-.sum{gap:6px}.sum>.who{padding:4px 0;background:transparent}
 .li.t{border-top:1px solid #F1E4DA}
 .pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;height:30px;padding:0 12px;border-radius:999px;background:#FFFFFF;font-size:14px;font-weight:700}
-.sum{padding:12px 14px;border-radius:16px;border:1.5px solid #EBDDD2;background:#FFFFFF;font-size:15px;display:flex;flex-direction:column;gap:4px}.sum span{color:#6B5E55}.sum .lbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6B5E55;margin:0 0 2px}
+.sum{padding:12px;border-radius:14px;border:1px dashed #E3CFC2;background:transparent;font-size:15px;display:flex;flex-direction:column;gap:4px}.sum span{color:#6B5E55}.sum .lbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6B5E55;margin:0 0 2px}
 .qr{display:flex;gap:12px;align-items:center;width:100%;padding:12px;border-radius:14px;border:1.5px solid #E4D3F5;background:#FFFFFF;text-align:left;color:#1F1A17;cursor:zoom-in}
 .qr .im{flex:0 0 84px;width:84px;height:84px;border-radius:10px;border:1px solid #F1E4DA;background:#FFFFFF center/contain no-repeat;display:flex;align-items:center;justify-content:center;font-size:11px;color:#6B5E55;text-align:center}
 .qr .t{display:flex;flex-direction:column;gap:3px;min-width:0}
