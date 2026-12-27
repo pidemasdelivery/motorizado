@@ -466,6 +466,10 @@
     return `<button type="button" class="qr" data-act="qr"><span class="im"${qn&&qn.url?` style="background-image:url('${E(qn.url)}')"`:''}>${qn&&qn.url?'':'QR'}</span><span class="t"><span class="k">${qn&&qn.negocio?'Yape del negocio':'Yape de Pidemás'}</span><span class="a">${E(qn&&qn.titular||qn&&qn.nombre||'')}</span><span class="b2">${E(qn&&qn.numero||'')}</span><span class="c">Toca para agrandar</span></span></button>`};
   /* tarjeta grande de cobro (mismo diseño en recoger y en entregar) */
   const amtCard=(k,monto,pill,ok)=>`<div class="amt"${ok?' style="background:#E9F6EE;border-color:#BFE3CB"':''}><div class="k"${ok?' style="color:#15803D"':''}>${k}</div><div class="n">${M(monto)}</div>${pill?`<div style="display:inline-flex;align-self:center;margin-top:6px;padding:6px 14px;border-radius:999px;background:#FFFFFF;font-weight:800;font-size:14px;color:${ok?'#15803D':'#1F1A17'}">${pill}</div>`:''}</div>`;
+  /* una sola tarjeta con delivery + pedido y el total, cuando los dos se cobran al entregar */
+  const cobUno=o=>{const d=delEnt(o)&&o.pago_confirmado!==true&&!cobraPd(o)&&cobraDe(o)!=='pagado'?aCobrarD(o):0,p=cPed(o)>0&&!cPedOk(o)?cPed(o):0;if(!(d>0&&p>0))return '';
+    const f=(k,v,pl)=>`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15.5px;color:#1F1A17;text-align:left"><span>${k}${pl?` <small style="font-size:13px;color:#6B5E55;font-weight:600">· ${pl}</small>`:''}</span><b style="white-space:nowrap">${M(v)}</b></div>`;
+    return `<div class="amt"><div class="k">Cobra al entregar</div><div class="n">${M(d+p)}</div><div style="display:flex;flex-direction:column;gap:6px;align-self:stretch;width:100%;box-sizing:border-box;margin-top:10px;padding:10px 4px 0;border-top:1px solid rgba(154,51,10,.18)">`+f('Delivery',d,yape(o)?'Yape':'Efectivo')+f('Pedido',p)+`</div></div>`};
   /* cobro al recoger: mismo diseño que el cobro al entregar (encomienda, recojo y compra se ven igual) */
   function bloqueCobroRec(o){
     const d=dr(o.id),modo=(momento(o)==='recojo_yape'?'yape':'efectivo'),monto=Number(o.total)||0;
@@ -647,7 +651,8 @@
       else if(t==='enc'&&momento(o)==='al_final')s.body+=U.note('No cobres ahora: el cliente paga después de recibir la guía y la clave.');
       else if(t!=='enc'&&alFinal(o))s.body+=U.st('No cobras: el cliente le paga al final a Pidemás','ok');
       /* qué se cobra al entregar, cada cobro por separado: delivery y pedido */
-      if(t==='recojo'&&!hayCmp){if(!cobraPd(o)&&cobraDe(o)!=='pagado'&&delEnt(o)&&o.pago_confirmado!==true)s.body+=amtCard('Cobro del delivery',aCobrarD(o),'Al entregar · '+(yape(o)?'Yape':'Efectivo'));
+      if(t==='recojo'&&!hayCmp&&cobUno(o))s.body+=cobUno(o);
+      else if(t==='recojo'&&!hayCmp){if(!cobraPd(o)&&cobraDe(o)!=='pagado'&&delEnt(o)&&o.pago_confirmado!==true)s.body+=amtCard('Cobro del delivery',aCobrarD(o),'Al entregar · '+(yape(o)?'Yape':'Efectivo'));
         if(cPed(o)>0&&!cPedOk(o))s.body+=amtCard('Cobro del pedido',cPed(o),'Al entregar · aparte del delivery')}
       if(e===0){/* pedido nuevo: cada paso se puede abrir para ver sus datos antes de aceptar */
         s.body+=''}else if(e===1)s.body+=rapidos(o,'rem',1);}
@@ -721,7 +726,7 @@
         const mapa=U.maps(o.latitud_entrega,o.longitud_entrega,o.direccion_entrega,link(o.ubicacion_entrega||x.ubicacionEntrega)||(cp&&cp.ubi));
         s.body=msg+pCard(recN,o.direccion_entrega,o.referencia_entrega,mapa,recT,'')+
           (t==='recojo'&&o.que_se_lleva?itCard('Se lleva',o.que_se_lleva):'')+
-          (cobroEntrega(o)&&aCobrar(o)>0?(cCmp(o)>0?(cobradoEnt(o)?amtCard('Cobrado al entregar',aCobrar(o),'✓ Cobrado',true):amtCard('Cobra al entregar',aCobrar(o),delEnt(o)?(yape(o)?'Yape':'Efectivo'):'Compras')):((delEnt(o)&&aCobrarD(o)>0?(o.pago_confirmado===true?amtCard('Cobrado · delivery',aCobrarD(o),'✓ Cobrado',true):amtCard('Cobro del delivery',aCobrarD(o),yape(o)?'Yape':'Efectivo')):'')+(cPed(o)>0?(cPedOk(o)?amtCard('Cobrado · pedido',cPed(o),'✓ Cobrado',true):amtCard('Cobro del pedido',cPed(o),'Aparte del delivery')):''))):(alRecoger(o)||cobraDe(o)==='pagado'||alFinal(o)?U.st('No cobras nada al entregar','ok'):''))+
+          (cobroEntrega(o)&&aCobrar(o)>0?(cCmp(o)>0?(cobradoEnt(o)?amtCard('Cobrado al entregar',aCobrar(o),'✓ Cobrado',true):amtCard('Cobra al entregar',aCobrar(o),delEnt(o)?(yape(o)?'Yape':'Efectivo'):'Compras')):(cobUno(o)||(delEnt(o)&&aCobrarD(o)>0?(o.pago_confirmado===true?amtCard('Cobrado · delivery',aCobrarD(o),'✓ Cobrado',true):amtCard('Cobro del delivery',aCobrarD(o),yape(o)?'Yape':'Efectivo')):'')+(cPed(o)>0?(cPedOk(o)?amtCard('Cobrado · pedido',cPed(o),'✓ Cobrado',true):amtCard('Cobro del pedido',cPed(o),'Aparte del delivery')):''))):(alRecoger(o)||cobraDe(o)==='pagado'||alFinal(o)?U.st('No cobras nada al entregar','ok'):''))+
           (t==='compra'&&o.nombre_receptor&&o.nombre_receptor!==o.nombre_cliente?pCard(remN,'','','',remT,'Hola, soy el motorizado de Pidemás por tu compra '+U.ref(id)+'.'):'')+
           rapidos(o,'rec',2)+entregasExtra(o,e);}
       /* 3 · Cobrar */
