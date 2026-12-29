@@ -389,7 +389,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
     const liS=(k2,sub,v,st)=>`<div class="li"><span>${k2}${sub?`<small style="display:block;font-size:13px;color:#6B5E55;font-weight:500">${sub}</small>`:''}</span><b${st?` style="${st}"`:''}>${v}</b></div>`;
     const P=res.current,saldo=res.ok?Math.max(0,P.balance):0,desc=(P.descRows||[]).reduce((a,y)=>a+(Number(y.monto)||0),0);
     const pct=P.earned>0.004?Math.max(0,Math.min(100,Math.round((Number(P.paid)+desc)/P.earned*100))):0;
-    let h=`<div class="hero2${saldo<0.005?' cero':''}"><div class="k">Te falta cobrar · ${E(P.label||'Quincena actual')}</div><div class="n">${M(saldo)}</div>${res.ok?`<div class="s">Ganado ${M(P.earned)} · pagado ${M(P.paid)}${desc>0.004?' · descuentos '+M(desc):''}</div><div class="prog" aria-label="Pagado ${pct}%"><i style="width:${pct}%"></i></div>`:''}</div>`;
+    let h='',hR='',hQ='';
     if(!res.ok){h+=U.st('Tu sueldo empieza a contarse cuando Pidemás registre: '+E((res.cfg.missing||[]).join(', '))+'.');}
     else{
       if(res.previousDue>0.004)h+=`<div class="cd" style="border:1.5px solid #EBB896;flex-direction:row;align-items:center;justify-content:space-between;gap:10px"><span style="flex:1;min-width:0;font-weight:700;color:#9A330A;font-size:14.5px;line-height:1.3">Te falta cobrar de quincenas anteriores</span><b style="font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums">${M(res.previousDue)}</b></div>`;
@@ -402,7 +402,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
         const fD=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'')}catch(_){return d}};
         const L=[...(P.shifts||[])].sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(x=>{const v=r2((Number(x.sueldo)||0)+(Number(x.gas)||0)),pg=Math.min(v,Math.max(0,rest));rest=r2(rest-pg);return {x,v,falta:r2(v-pg)}});
         const pend=L.filter(z=>z.falta>0.004);
-        if(pend.length)h=h.replace('</div><div class="prog"',`</div><div class="s" style="margin-top:4px;font-weight:700;color:#9A330A">${pend.length===1?'Te falta cobrar la jornada del ':'Te faltan cobrar '+pend.length+' jornadas: '}${E(pend.map(z=>fD(z.x.date)).join(', '))}</div><div class="prog"`);
+        if(pend.length)h+=`<div class="cd" style="font-size:14px;font-weight:700;color:#9A330A">${pend.length===1?'Te falta cobrar la jornada del ':'Te faltan cobrar '+pend.length+' jornadas: '}${E(pend.map(z=>fD(z.x.date)).join(', '))}</div>`;
         const pill=(t,ok)=>`<span style="font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;background:${ok?'#E9F6EE':'#FFF4EC'};color:${ok?'#0F5E2E':'#9A330A'}">${t}</span>`;
         h+=`<div class="cd"><div class="lbl">Detalle por jornada</div>${L.length?L.map(({x,v,falta},ix)=>{const bn=Number(x.row&&x.row.bono_pedidos_monto)||0,bq=Number(x.row&&x.row.bono_pedidos_cantidad)||0,base=r2((Number(x.sueldo)||0)-bn);
           return `<div style="padding:10px 0${ix?';border-top:1px solid #F5EEE8':''}"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b style="font-size:15.5px">${E(fD(x.date))} · ${E(String(x.horas))} h</b>${falta>0.004?pill(falta<v-0.004?'Falta '+M(falta):'Por cobrar',false):pill('Pagado',true)}</div>
@@ -415,6 +415,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
       }
       if(typeof window.__pdHoyMsg==='function')try{h+=U.note(E(window.__pdHoyMsg(P,res)))}catch(_){}
     }
+    hR=h;h='';
     /* quincenas desplegadas (4 + ver todas); «Ver detalle» abre días, faltas, descuentos y pagos */
     {const ab=window.__pdQuinAb||null,fd=v=>new Date(String(v).slice(0,10)+'T12:00:00').toLocaleDateString('es-PE',{weekday:'short',day:'2-digit',month:'short'}).replace('.','');
       const QA=(res.periods||[]).filter(p=>p.earned>0.004||p.paid>0.004||(P&&p.key===P.key)).sort((a,b)=>String(b.start).localeCompare(String(a.start)));
@@ -435,13 +436,21 @@ window.pdAbrirGuia=function(url,y,titulo){try{
         const est=act?'<span class="pl n" style="height:24px;font-size:12px">En curso</span>':bal>0.004?'<span class="pl m" style="height:24px;font-size:12px">Por cobrar</span>':'<span class="pl g" style="height:24px;font-size:12px">Pagada</span>';
         const di=res.hourly?`${p.worked||0} jornadas · ${Math.round((p.hours||0)*10)/10} h`:`${(p.worked||0)+(p.adj||0)} trabajados · ${p.rest||0} descansos · ${p.faltas||0} faltas`;
         return `<div class="rowb" style="cursor:default;flex-wrap:wrap;align-items:flex-start"><span class="tx"><b>${E(cap(p.label))}</b><span>Ganado ${M(p.earned)}${dsT>0.004?' · desc. '+M(dsT):''} · pagado ${M(p.paid)}</span><span>${E(di)}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><b style="font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums;color:${bal>0.004||act?'#1F1A17':'#15803D'}">${bal>0.004||act?M(bal):'Pagada'}</b>${est}</span><div style="width:100%;margin-top:8px"><button type="button" class="b" style="height:38px;width:auto;padding:0 14px;font-size:14px" data-a="quin:${E(p.key)}">${on?'Ocultar detalle':'Ver detalle'}</button></div>${on?`<div style="width:100%;margin-top:8px">${det(p)}</div>`:''}</div>`}).join(''):'<div style="color:#6B5E55;font-size:15px">Aún no hay quincenas.</div>'}</div>${QA.length>Q.length||F.qAll&&QA.length>4?`<button type="button" class="vmas" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;height:auto;margin:12px 0 2px;padding:0 16px;background:#fff;background-image:none;border:1px solid #E9DFD6;border-radius:14px;color:#1F1A17;font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;box-shadow:none;cursor:pointer;-webkit-appearance:none;appearance:none" data-a="sx:qall">${F.qAll?'Ver menos':'Ver todas ('+QA.length+')'}</button>`:''}</div>`;
+      hQ=h;h='';
       /* pagos y adelantos que te hicieron */
       const PA=pays.slice().sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))),PV=PA.slice(0,F.pAll?40:5);
       if(PA.length)h+=`<div class="cd"><div class="lh"><div class="lbl">Pagos recibidos</div><span class="cnt">${PA.length}</span></div><div>${PV.map(y=>{const ad=/^adelanto/i.test(String(y.descripcion||'')),per=y.periodo?S2.periodOf(String(y.periodo).slice(0,10)).label:'',met=y.metodo==='efectivo'?'Efectivo':y.metodo==='yape'?'Yape':'',ok=!!y.recibido_confirmado_en;
         return `<div class="mv2"><span class="ic" style="background:${ad?'#FFF4EC':'#E9F6EE'};color:${ad?'#9A330A':'#15803D'}">${ad?IC.wallet:XI.check}</span><span class="tx"><b>${ad?'Adelanto':'Pago'}${per?' · '+E(per.replace(/ de \d{4}$/,'')):''}</b><span>${E(fd(y.fecha))}${met?' · '+met:''}${y.metodo?` · <span style="color:${ok||y.comprobante?'#15803D':'#9A330A'};font-weight:700">${ok?'confirmaste':y.comprobante?'con captura':'falta que confirmes'}</span>`:''}</span></span><span class="am out">${M(y.monto)}</span></div>`}).join('')}</div>${PA.length>5?`<button type="button" class="vmas" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;height:auto;margin:12px 0 2px;padding:0 16px;background:#fff;background-image:none;border:1px solid #E9DFD6;border-radius:14px;color:#1F1A17;font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;box-shadow:none;cursor:pointer;-webkit-appearance:none;appearance:none" data-a="sx:pall">${F.pAll?'Ver menos':'Ver más ('+(Math.min(PA.length,40)-5)+')'}</button>`:''}</div>`;
     }
     h+=tl('boletas',IC.wallet,'Mis boletas y pagos',E((window.__pdDocsEst||{}).b||'Boletas y capturas de tus pagos'));
-    return {head,body:h};
+    /* diseño 2 (igual que la caja): dos tarjetas arriba y pestañas */
+    const st2=(k2,v2,col,sub2)=>`<div class="cd" style="gap:2px;padding:14px"><span style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:${col||'#9A330A'}">${k2}</span><b style="font-size:24px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:${col||'#1F1A17'}">${v2}</b>${sub2?`<span style="font-size:12.5px;color:#6B5E55">${sub2}</span>`:''}</div>`;
+    const qL=String(P.label||'Quincena actual').replace(/ de \d{4}$/,'').replace(/quincena de /,'quincena · ');
+    const top2=`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">`+(res.ok&&saldo<0.005?st2('Te falta cobrar','Al día','#15803D',E(qL)):st2('Te falta cobrar',M(saldo),null,E(qL)))+st2('Ganado',res.ok?M(P.earned):'—','#6B5E55',res.ok?'Pagado '+M(P.paid)+(desc>0.004?' · desc. '+M(desc):''):'Sin configurar')+`</div>`;
+    const nPc=c.data.rows.filter(y=>String(y.tipo||'').toLowerCase()==='pago'&&!y.recibido_confirmado_en).length;
+    const pn=['res','quin','pag'].includes(F.blp)?F.blp:'res';
+    const seg=`<div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['res','Resumen'],['quin','Quincenas'],['pag','Pagos'+(nPc?' '+nPc:'')]].map(([k2,t2])=>`<button type="button" data-a="blp:${k2}" class="${pn===k2?'on':''}" style="font-size:14px;padding:0 2px;white-space:nowrap${k2==='pag'&&nPc?';color:#B42318':''}">${t2}</button>`).join('')}</div>`;
+    return {head,body:top2+seg+({res:hR,quin:hQ,pag:h})[pn]};
   }
   /* =============== PERFIL =============== */
   function perfil(){
@@ -675,6 +684,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
     if(A.startsWith('cjconf:')){if(a.disabled)return;const id=A.slice(7),L=(C.caja&&C.caja.data)||[],x=L.find(z=>String(z.id)===id);if(!x)return;
       const si=window.pdVentana?(await window.pdVentana({ic:'i',titulo:'¿Recibiste '+M(window.PdCaja.amount(x))+(x.metodo==='yape'?' por Yape':' en efectivo')+'?',html:x.metodo==='yape'?'<p>Pidemás registró que te envió este dinero por Yape para tu caja. Confirma solo si ya te llegó.</p>':'<p>Pidemás registró que te dio este efectivo para tu caja. Confirma solo si ya lo tienes en la mano.</p>',botones:[{k:'s',t:'Sí, lo recibí',c:'o'},{k:'n',t:'Todavía no'}],cancelar:false}))==='s':window.confirm('¿Recibiste '+M(window.PdCaja.amount(x))+(x.metodo==='yape'?' por Yape':' en efectivo')+'?');
       if(!si)return;a.disabled=true;try{const r=await D().rpc('moto_confirmar_caja',{p_id:id});if(r.error){aviso('No se pudo confirmar: '+r.error.message);return}x.recibido_confirmado_en=r.data||new Date().toISOString()}finally{a.disabled=false;key='';pintar()}return}
+    if(A.startsWith('blp:')){F.blp=A.slice(4);key='';pintar();return}
     if(A.startsWith('cjp:')){F.cjp=A.slice(4);key='';pintar();return}
     if(A.startsWith('cjf:')){F.cjf=A.slice(4);F.cjLim=15;key='';pintar();return}
     if(A==='cj:mas'){F.cjLim=(F.cjLim||15)+30;key='';pintar();return}
