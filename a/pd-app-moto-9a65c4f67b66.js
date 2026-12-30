@@ -1,3 +1,8 @@
+window.__BKU=`
+/* Botón atrás único en todo pidemas.pe: solo la flecha, sin cuadro */
+button[aria-label^="Volver"]:not(#_a):not(#_b),a[aria-label^="Volver"]:not(#_a):not(#_b),button[aria-label="Atrás"]:not(#_a):not(#_b),a[aria-label="Atrás"]:not(#_a):not(#_b){border:0!important;background:transparent!important;box-shadow:none!important;width:32px!important;min-width:32px!important;max-width:32px!important;height:44px!important;flex:0 0 32px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;border-radius:0!important;color:#1F1A17!important}
+button[aria-label^="Volver"]:not(#_a):not(#_b) svg,a[aria-label^="Volver"]:not(#_a):not(#_b) svg,button[aria-label="Atrás"]:not(#_a):not(#_b) svg,a[aria-label="Atrás"]:not(#_a):not(#_b) svg{width:26px!important;height:26px!important;stroke-width:2.4!important}
+`;
 window.pdAbrirGuia=function(url,y,titulo){try{
   titulo=titulo||'Guía de uso';
   var old=document.querySelector('pd-guia-visor');if(old&&old.__cerrar)old.__cerrar();
@@ -5,7 +10,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
   var host=document.createElement('pd-guia-visor');
   host.style.cssText='all:initial;position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;display:block;background:#FFF9F5;overscroll-behavior:none';
   var r=host.attachShadow({mode:'open'});
-  r.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}.v{position:absolute;inset:0;display:flex;flex-direction:column;background:#FFF9F5}.h{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#FFF9F5;border-bottom:1px solid #F1E4DA}.x{width:44px;height:44px;border-radius:14px;border:1px solid #F1E4DA;background:#fff;display:flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.x svg{width:22px;height:22px;display:block}.t{font:800 18px Inter,system-ui,-apple-system,sans-serif;color:#1F1A17}.c{flex:1 1 auto;position:relative;min-height:0;overflow:hidden}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#FFF9F5}</style><div class="v"><div class="h"><button class="x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="#1F1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="t">'+titulo+'</span></div><div class="c"><iframe title="'+titulo+'" src="'+url+(url.indexOf('?')<0?'?':'&')+'app=1"></iframe></div></div>';
+  r.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}.v{position:absolute;inset:0;display:flex;flex-direction:column;background:#FFF9F5}.h{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:#FFF9F5;border-bottom:1px solid #F1E4DA}.x{width:32px;height:44px;border-radius:0;border:0;background:transparent;display:flex;align-items:center;justify-content:flex-start;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;color:#1F1A17}.x svg{width:26px;height:26px}.x svg{width:22px;height:22px;display:block}.t{font:800 18px Inter,system-ui,-apple-system,sans-serif;color:#1F1A17}.c{flex:1 1 auto;position:relative;min-height:0;overflow:hidden}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#FFF9F5}</style><div class="v"><div class="h"><button class="x" type="button" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="#1F1A17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="t">'+titulo+'</span></div><div class="c"><iframe title="'+titulo+'" src="'+url+(url.indexOf('?')<0?'?':'&')+'app=1"></iframe></div></div>';
   var fr=r.querySelector('iframe');
   fr.addEventListener('load',function(){try{var w=fr.contentWindow;if(y)w.scrollTo(0,y);var t=null;w.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){try{sessionStorage.setItem('pdGuiaY',String(Math.round(w.scrollY)))}catch(_){}},200)},{passive:true})}catch(_){}});
   var esc=function(e){if(e.key==='Escape'&&host.isConnected){e.stopImmediatePropagation();e.preventDefault();cerrar()}};
@@ -617,7 +622,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
     const k=pag+'|'+v.head+v.body+(v.foot||'')+nav();
     if(k===key)return;key=k;
     const lst=root.querySelector('.list');if(lst&&root.__pag)scrollMem[root.__pag]=lst.scrollTop;
-    root.innerHTML=`<style>${ESTILO}${ESTILO2}</style><div class="app">${v.head}<div class="list">${v.body}</div>${v.foot?`<div class="foot">${v.foot}</div>`:''}${nav()}</div>`;
+    root.innerHTML=`<style>${ESTILO}${ESTILO2}${window.__BKU||''}</style><div class="app">${v.head}<div class="list">${v.body}</div>${v.foot?`<div class="foot">${v.foot}</div>`:''}${nav()}</div>`;
     const nl=root.querySelector('.list');if(nl)nl.scrollTop=root.__pag===pag?(scrollMem[pag]||0):(scrollMem[pag]=0,0);root.__pag=pag;
     if(document.documentElement.style.overflow!=='hidden')document.documentElement.style.overflow='hidden';
     armarSlide();
