@@ -13,3 +13,8 @@ html body #pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAler
 html body #pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts .pdA .pdAActs button{min-height:42px!important;border-radius:12px!important;border:1px solid #E9DFD6!important;background:#FFFFFF!important;color:#1F1A17!important;font-weight:800!important;font-size:14.5px!important}
 html body #pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts .pdA .pdAActs button.main{background:#C4410C!important;border-color:#C4410C!important;color:#FFFFFF!important}
 html body #pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts#pdAlerts .pdA .pdASound{color:#6B5E55!important}
+
+/* Botón atrás único en todo pidemas.pe: solo la flecha, sin cuadro */
+button[aria-label^="Volver"]:not(#_a):not(#_b),a[aria-label^="Volver"]:not(#_a):not(#_b),button[aria-label="Atrás"]:not(#_a):not(#_b),a[aria-label="Atrás"]:not(#_a):not(#_b){border:0!important;background:transparent!important;box-shadow:none!important;width:32px!important;min-width:32px!important;max-width:32px!important;height:44px!important;flex:0 0 32px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;border-radius:0!important;color:#1F1A17!important}
+button[aria-label^="Volver"]:not(#_a):not(#_b) svg,a[aria-label^="Volver"]:not(#_a):not(#_b) svg,button[aria-label="Atrás"]:not(#_a):not(#_b) svg,a[aria-label="Atrás"]:not(#_a):not(#_b) svg{width:26px!important;height:26px!important;stroke-width:2.4!important}
+html,body{background:#FFF9F5!important}
