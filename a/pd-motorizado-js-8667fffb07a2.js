@@ -2273,7 +2273,7 @@ async function loadReport(){
 function startRealtime(){
   if(channel)db.removeChannel(channel);
   if(window.__motoRealtimePoll)clearInterval(window.__motoRealtimePoll);
-  window.__motoRealtimePoll=setInterval(()=>{loadOrders();loadNotifications();loadCash();},8000);
+  window.__motoRealtimePoll=setInterval(()=>{if(document.hidden)return;loadOrders();loadNotifications();loadCash();},60000);
   channel=db.channel("moto-"+moto.id)
     .on("postgres_changes",{event:"*",schema:"public",table:"pedidos",filter:"motorizado_id=eq."+moto.id},async(payload)=>{
       if(payload.eventType==="INSERT"){
