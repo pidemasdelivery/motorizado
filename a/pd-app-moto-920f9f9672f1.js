@@ -409,7 +409,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
         const pend=L.filter(z=>z.falta>0.004);
         if(pend.length)h+=`<div class="cd" style="font-size:14px;font-weight:700;color:#9A330A">${pend.length===1?'Te falta cobrar la jornada del ':'Te faltan cobrar '+pend.length+' jornadas: '}${E(pend.map(z=>fD(z.x.date)).join(', '))}</div>`;
         const pill=(t,ok)=>`<span style="font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;background:${ok?'#E9F6EE':'#FFF4EC'};color:${ok?'#0F5E2E':'#9A330A'}">${t}</span>`;
-        h+=`<div class="cd"><div class="lbl">Detalle por jornada</div>${L.length?L.map(({x,v,falta},ix)=>{const bn=Number(x.row&&x.row.bono_pedidos_monto)||0,bq=Number(x.row&&x.row.bono_pedidos_cantidad)||0,base=r2((Number(x.sueldo)||0)-bn);
+        h+=`<div class="cd"><div class="lbl">Detalle por jornada</div>${L.length?[...L].reverse().map(({x,v,falta},ix)=>{const bn=Number(x.row&&x.row.bono_pedidos_monto)||0,bq=Number(x.row&&x.row.bono_pedidos_cantidad)||0,base=r2((Number(x.sueldo)||0)-bn);
           return `<div style="padding:10px 0${ix?';border-top:1px solid #F5EEE8':''}"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b style="font-size:15.5px">${E(fD(x.date))} · ${E(String(x.horas))} h</b>${falta>0.004?pill(falta<v-0.004?'Falta '+M(falta):'Por cobrar',false):pill('Pagado',true)}</div>
             <div style="display:flex;flex-direction:column;gap:3px;margin-top:6px;font-size:14px;color:#6B5E55">${liS('Sueldo','',M(base))}${liS('Gasolina','',M(x.gas))}${bn>0?liS('Bono · '+bq+' pedido'+(bq===1?'':'s'),'',M(bn)):''}<div class="li"><span style="font-weight:700;color:#1F1A17">Total de la jornada</span><b>${M(v)}</b></div></div></div>`}).join(''):'<div style="font-size:14px;color:#6B5E55">Todavía no hay jornadas registradas en esta quincena.</div>'}${tots(true)}</div>`;
       }else{
@@ -429,7 +429,7 @@ window.pdAbrirGuia=function(url,y,titulo){try{
       const pays=c.data.rows.filter(y=>String(y.tipo||'').toLowerCase()==='pago');
       const det=p=>{const li=(k2,v,c2)=>`<div class="li"><span>${k2}</span><b${c2?` style="color:${c2}"`:''}>${v}</b></div>`;
         const gas=res.hourly?p.gasTotal:(p.gasDays||0)*(S2.GAS||8);
-        const fal=(p.days||[]).filter(d=>d.status==='falta'&&d.falta),dsc=p.descRows||[],pg=(p.payments&&p.payments.length?p.payments:pays.filter(y=>String(y.periodo||'')===p.key)).slice().sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+        const fal=(p.days||[]).filter(d=>d.status==='falta'&&d.falta),dsc=p.descRows||[],pg=(p.payments&&p.payments.length?p.payments:pays.filter(y=>String(y.periodo||'')===p.key)).slice().sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
         let x=`<div class="fade" style="margin:0 0 8px;padding:10px 12px;border-radius:14px;background:#FBF6F2;display:flex;flex-direction:column;gap:6px">`;
         if(fal.length)x+=`<div style="font-size:13.5px;color:#B42318">Faltas: ${fal.map(d=>E(fd(d.date))+(d.falta.descripcion?' · '+E(d.falta.descripcion):'')).join('<br>')}</div>`;
         {const pa=(p.days||[]).filter(d=>d.parcial&&!d.adjDay);if(pa.length)x+=`<div style="font-size:13.5px;color:#6B5E55">Días con solo algunas horas: ${pa.map(d=>E(fd(d.date))+' · '+E(String(Math.round(d.parcial.horas*100)/100).replace('.',','))+' h de '+E(String(Math.round(d.parcial.turno*100)/100).replace('.',','))+' h').join('<br>')}</div>`;}
